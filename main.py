@@ -398,18 +398,23 @@ def paint_scene(page, slug, x, y, w, h):
                      (240, 244, 248))
     elif slug == "gaza-force":
         page.rect(x, y, w, h, SKY)
-        page.rect(x, y + h * 0.72, w, h * 0.28, (178, 160, 120))
-        px_ = x + w * 0.16                                     # flag
-        d.line([X(px_), X(y + h * 0.08), X(px_), X(y + h * 0.74)],
-               fill=INK, width=X(2.6))
-        _poly(page, [(px_, y + h * 0.08), (px_ + w * 0.30, y + h * 0.19),
-                     (px_, y + h * 0.32)], (36, 84, 158))
-        for i in range(3):                                     # helmets
-            hx = x + w * (0.56 + i * 0.155)
-            hy = y + h * 0.60
-            d.pieslice([X(hx - 13), X(hy - 12), X(hx + 13), X(hy + 12)],
-                       180, 360, fill=(74, 84, 62))
-            page.rect(hx - 14, hy, 28, h * 0.15, (74, 84, 62))
+        page.rect(x, y + h * 0.74, w, h * 0.26, (178, 160, 120))
+        px_ = x + w * 0.145                                    # UN flag
+        page.rect(px_, y + 3, w * 0.17, 13, (85, 144, 199))
+        _ellipse(page, px_ + w * 0.085, y + 9.5, 4, 4, (255, 255, 255))
+        d.line([X(px_), X(y + 3), X(px_), X(y + 43)], fill=INK,
+               width=X(2.6))
+        for i in range(3):                                     # soldiers
+            sx = x + w * (0.42 + i * 0.18)
+            olive = (54, 62, 44)
+            d.pieslice([X(sx - 12.5), X(y + 3.5), X(sx + 12.5),
+                        X(y + 28.5)], 180, 360, fill=olive)    # helmet
+            page.rect(sx - 14, y + 15, 28, 3, olive)           # brim
+            _poly(page, [(sx - 15, y + 20), (sx + 15, y + 20),
+                         (sx + 13, y + 46), (sx - 13, y + 46)], olive)
+            _ellipse(page, sx, y + 20, 15, 5, olive)           # shoulders
+            page.rect(sx - 7.5, y + 23, 15, 16, (88, 98, 70))  # pack
+            page.rect(sx - 7.5, y + 23, 15, 4.5, (70, 79, 55))
     elif slug == "bitcoin":
         page.rect(x, y, w, h, (26, 32, 52))
         pts = [(x + w * (0.06 + i * 0.22), y + h * (0.24 + i * 0.17))
@@ -434,22 +439,61 @@ def paint_scene(page, slug, x, y, w, h):
         d.line([X(x + w * 0.06), X(y + h * 0.78), X(x + w * 0.94),
                 X(y + h * 0.38)], fill=(255, 255, 255), width=X(1.4))
     elif slug == "hasina":
+        import math
         page.rect(x, y, w, h, (238, 232, 216))
-        cw_, ch_ = w * 0.52, h * 0.80
-        gx, gy = cx - cw_ / 2 - 8, y + h * 0.10
-        page.rect(gx, gy, cw_, ch_, (253, 251, 245))
-        page.rect(gx, gy, cw_, ch_ * 0.20, RED)
-        for r in range(3):
-            for c in range(4):
-                _ellipse(page, gx + cw_ * (0.16 + c * 0.22),
-                         gy + ch_ * (0.38 + r * 0.20), 2.2, 2.2, BARGREY)
-        fb = page.f["sans_b"](21)
-        page.text(gx + 6, gy + ch_ * 0.30, "16", fb, INK)
-        d.line([X(gx + 3), X(gy + ch_ * 0.62), X(gx + 32), X(gy + ch_ * 0.30)],
-               fill=RED, width=X(2.6))
-        page.text(gx + cw_ + 8, gy + ch_ * 0.30, "31", fb, RED)
-        d.line([X(gx + cw_ - 12), X(cy), X(gx + cw_ + 6), X(cy)],
-               fill=RED, width=X(2.2))
+        gx, gy = x + w * 0.17, y + 3
+        gw_, gh_ = w * 0.55, 40
+        page.rect(gx, gy, gw_, gh_, (253, 251, 245))           # page
+        page.rect(gx, gy, gw_, 9, RED)                         # header
+        for fx in (0.25, 0.75):                                # rings
+            _ellipse(page, gx + gw_ * fx, gy + 4.5, 2.2, 2.2,
+                     (238, 232, 216))
+        cols = 7
+        pitch_x = (gw_ - 16) / cols
+        pitch_y = 5.2
+        cell_w, cell_h = 8.5, 4.4
+        top = gy + 11.5
+        centres = {}
+        for day in range(1, 36):
+            r, c = divmod(day - 1, cols)
+            ccx = gx + 8 + c * pitch_x + cell_w / 2
+            ccy = top + r * pitch_y + cell_h / 2
+            centres[day] = (ccx, ccy)
+            if day <= 31:
+                page.rect(ccx - cell_w / 2, ccy - cell_h / 2,
+                          cell_w, cell_h, (172, 176, 186))
+        x16 = centres[16]                                      # 16: crossed
+        page.rect(x16[0] - cell_w / 2, x16[1] - cell_h / 2,
+                  cell_w, cell_h, (240, 199, 199))
+        d.line([X(x16[0] - 7), X(x16[1] - 6), X(x16[0] + 7),
+                X(x16[1] + 6)], fill=RED, width=X(2.4))
+        d.line([X(x16[0] - 7), X(x16[1] + 6), X(x16[0] + 7),
+                X(x16[1] - 6)], fill=RED, width=X(2.4))
+        x31 = centres[31]                                      # 31: circled
+        d.ellipse([X(x31[0] - 8.5), X(x31[1] - 6.2), X(x31[0] + 8.5),
+                   X(x31[1] + 6.2)], outline=RED, width=X(2.4))
+        p0 = (x16[0] + 8, x16[1] - 2)                          # arrow 16 -> 31
+        p1 = (x16[0] + 26, x16[1] + 1)
+        p2 = (x31[0] + 10.5, x31[1] - 5)
+        prev = p0
+        for i in range(1, 13):
+            t = i / 12
+            bx = ((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0]
+                  + t ** 2 * p2[0])
+            by = ((1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1]
+                  + t ** 2 * p2[1])
+            d.line([X(prev[0]), X(prev[1]), X(bx), X(by)], fill=RED,
+                   width=X(2.2))
+            prev = (bx, by)
+        ang = math.atan2(p2[1] - p1[1], p2[0] - p1[0])
+        for da in (2.75, -2.75):
+            d.line([X(p2[0]), X(p2[1]),
+                    X(p2[0] + 7.5 * math.cos(ang + da)),
+                    X(p2[1] + 7.5 * math.sin(ang + da))],
+                   fill=RED, width=X(2.2))
+        fb = page.f["sans_b"](14)
+        page.text(x + 3, y + 24, "16", fb, INK)
+        page.text(gx + gw_ + 7, y + 24, "31", fb, RED)
     elif slug == "duterte":
         page.rect(x, y, w, h, (240, 234, 220))
         d.line([X(cx), X(y + h * 0.14), X(cx), X(y + h * 0.80)],
