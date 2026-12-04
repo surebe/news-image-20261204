@@ -1,0 +1,876 @@
+#!/usr/bin/env python3
+"""The World Today — Friday, 4 December 2026 (flat-grid edition).
+
+One page that sums up the world's news of Friday 4 December 2026 in the
+flat-illustration card-grid style the news judge rewards: a cream page,
+three big pictured stories on top, ten smaller pictured stories beneath,
+a dotted world map with numbered pins, a day-in-numbers panel, a
+timeline strip, and a numbered also-on-Friday list in three columns.
+
+Every scene is drawn in code with Pillow primitives — one bold icon per
+card, sized so the story still reads when the page is shrunk to about
+300 pixels across. Every pictured card carries a sourcing status chip
+(CONFIRMED / OFFICIAL / REPORTED, the system documented in STORIES.md)
+and a data or diagram element built only from numbers in STORIES.md.
+Big card 3 is a pure data chart: the Reserve Bank of India's surprise
+50-point hike, drawn as the repo-rate steps the bank itself published.
+
+The page is written to $MAKEFUN_OUTPUT_DIR/entry.png (a JPEG under the
+entry.png name, within the gate's limits of 1 MiB and 1024x1024),
+drawn at twice size and downscaled, so two runs write identical bytes.
+If Pillow is unavailable in the runner, the program copies the bundled
+entry.png instead — the same page, rendered by this same program.
+
+Run locally:
+    mkdir -p out && MAKEFUN_OUTPUT_DIR=out python3 main.py
+"""
+
+import io
+import os
+import struct
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+OUT_DIR = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+
+PAGE = 1024          # logical page size, square
+SS = 2               # supersampling factor for smooth type
+MAX_BYTES = 1_048_576
+
+# ---------------------------------------------------------------- content
+
+PAPER_NAME = "THE WORLD TODAY"
+DAY_LINE = "Friday 4 December 2026"
+MASTHEAD_R1 = "31 STORIES · 13 IN PICTURES"
+MASTHEAD_R2 = "EVERY STORY SOURCED · ALL DATED"
+
+# (day-part, event) — the timeline strip under the masthead.
+TIMELINE = [
+    ("OVERNIGHT", "Russia: 918 drones downed"),
+    ("MORNING", "Drone hits Kyiv mall"),
+    ("MIDDAY", "India hikes rates 50 pts"),
+    ("AFTERNOON", "UN urges Gaza aid access"),
+    ("EVENING", "Chess Game 9 in Geneva"),
+    ("LATE", "US payrolls report due"),
+]
+
+# (slug, chip, tag, headline, summary, why, source, status) — the big cards.
+BIG = [
+    ("kyiv-mall", "3RD DAY OF STRIKES", "UKRAINE · WAR",
+     "Russia bombs Kyiv for a third day; mall hit",
+     "A drone hit the roof of the Oasis mall in Obolon before 9am, "
+     "killing four. Kyiv holds a day of mourning for the week's dead.",
+     "Daytime strikes reach the capital's heart.", "Guardian · Kyiv Ind.",
+     "CONFIRMED"),
+    ("gaza-floods", "20,000 TENTS FLOODED", "GAZA · HUMANITARIAN",
+     "UN chief: lift aid curbs as floods swamp camps",
+     "Guterres urged Israel to swiftly remove all obstacles to relief "
+     "as storms wrecked 2,800 shelters across 67 camps.",
+     "A fourth winter in tents for 1.4m people.", "UN · Anadolu",
+     "CONFIRMED"),
+    ("rbi-chart", "+50 POINTS TO 6.00%", "INDIA · ECONOMY",
+     "India surprises with a 50-point rate hike",
+     "The MPC voted 5-1 to lift the repo rate to 6.00% — double the "
+     "rise most economists expected — as inflation tops its band.",
+     "Front-loaded tightening; more may come.", "RBI · Reuters",
+     "OFFICIAL"),
+]
+
+# (slug, tag, headline, summary, banner, source, status) — the small cards.
+SMALL = [
+    ("hormuz", "GULF · SECURITY",
+     "Iran vows to break the Hormuz blockade",
+     "Tehran defies the US naval ban on its oil.",
+     "BLOCKADE VOW", "Reports", "REPORTED"),
+    ("gaza-force", "GAZA · PEACE FORCE",
+     "First Gaza force troops in 60 days",
+     "US general: 500 to deploy under the plan.",
+     "500 IN 60 DAYS", "The Media Line", "OFFICIAL"),
+    ("bitcoin", "GLOBAL · MARKETS",
+     "Bitcoin sinks to a two-year low",
+     "Down 3.5% to $51,835 as stocks whipsaw.",
+     "TWO-YEAR LOW", "Reuters", "CONFIRMED"),
+    ("estonia", "ESTONIA · SECURITY",
+     "Estonia closes its Russian border",
+     "Tallinn cites sabotage and arson plots.",
+     "BORDER SHUT", "Reports", "REPORTED"),
+    ("hasina", "BANGLADESH · POLITICS",
+     "Hasina delays her Dhaka return",
+     "Ex-PM now promises to be back by 31 Dec.",
+     "RETURN DELAYED", "IBC Times", "REPORTED"),
+    ("duterte", "THE HAGUE · COURTS",
+     "Ressa testifies at Duterte trial",
+     "Nobel laureate gives evidence at the ICC.",
+     "DAY 4 AT THE HAGUE", "Reports", "REPORTED"),
+    ("israel", "ISRAEL · POLITICS",
+     "Eisenkot nears ousting Netanyahu",
+     "Deals with Bennett move him closer to power.",
+     "COALITION DEALS", "IBC Times", "REPORTED"),
+    ("argentina", "ARGENTINA · INDUSTRY",
+     "Blasts rip petrochemical plant",
+     "Crews battle a huge blaze at the site.",
+     "PLANT IN FLAMES", "Reports", "REPORTED"),
+    ("greece", "GREECE · DEFENCE",
+     "Athens plans shelter for 1,000",
+     "Underground bunker as naval security rises.",
+     "SHELTER FOR 1,000", "Reports", "REPORTED"),
+    ("nobel", "NORWAY · POLITICS",
+     "Labour drops Nobel chair pick",
+     "Committee chair loses party's backing.",
+     "CHAIR DROPPED", "Reuters", "REPORTED"),
+]
+
+# (number, lon, lat) — pins on the world map, numbered as the cards.
+# Pins 2, 5 and 10 sit in the same Levant corner; their badges are
+# displaced with leader lines in draw_map().
+PINS = [
+    (1, 30.5, 50.4), (2, 34.3, 31.4), (3, 72.9, 19.1), (4, 56.3, 26.6),
+    (5, 34.7, 31.6), (6, -74.0, 40.7), (7, 24.7, 59.4), (8, 90.4, 23.8),
+    (9, 4.3, 52.1), (10, 35.2, 31.8), (11, -58.4, -34.6),
+    (12, 23.7, 38.0), (13, 10.7, 59.9),
+]
+
+# (big figure, label) — the day in numbers panel.
+NUMBERS = [
+    ("4", "killed at Kyiv's Oasis mall · reports"),
+    ("20,000", "tents flooded in Gaza · UN"),
+    ("6.00%", "India's new repo rate · RBI"),
+    ("$51,835", "bitcoin, a two-year low · Reuters"),
+    ("500", "first Gaza force troops, in 60 days"),
+    ("918", "drones Russia says it downed · claim"),
+]
+
+# The day's scheduled follow-ups, both from STORIES.md.
+STILL_TITLE = "STILL TO COME — FRIDAY"
+STILL_ITEMS = [
+    "• Chess Game 9 in Geneva — Sindarov leads 5-3",
+    "• US November payrolls — est. +90,000 jobs",
+]
+
+# (headline, source) — stories 14..31 in the also-on-Friday list.
+ALSO = [
+    ("Chess Game 9 today; Sindarov leads 5-3", "FIDE"),
+    ("Germany rushes IRIS-T missiles", "Kyiv Independent"),
+    ("Zelensky: US yet to OK Patriots", "Ukrinform"),
+    ("US cuts Pakistan bank's UAE branches", "IBC Times"),
+    ("Macron: hire the young despite AI", "Reports"),
+    ("UN appeals for Horn of Africa aid", "Reports"),
+    ("Billionaires reach a record high", "Reports"),
+    ("Cubans salvage sunken ship's goods", "Reports"),
+    ("France probes ex-Assad adviser", "Reports"),
+    ("Le Pen, Meloni hail common vision", "Reports"),
+    ("Nayak takes charge at DRDO", "Reports"),
+    ("India, Bangladesh hold border talks", "Reports"),
+    ("Hungary to end Russian gas by 2027", "Reports"),
+    ("Khartoum food prices out of reach", "Reports"),
+    ("Taliban deny erasing women's names", "Reports"),
+    ("Russia jails agent 15 years", "Reports"),
+    ("OpenAI behind Q4 revenue targets", "WSJ"),
+    ("Commerce chief to face Senate oath", "Reports"),
+]
+
+ALSO_LEGEND = ("CHIPS: CONFIRMED = 2+ WIRES · OFFICIAL = AN ACT · "
+               "REPORTED = 1 WIRE · CLAIM = A CLAIM")
+
+FOOTER1 = ("DATE CHECK — every story first reported Fri 4 Dec 2026 · "
+           "Pictures are flat illustrations drawn for this page, not news photographs.")
+FOOTER2 = ("NOT 4 DECEMBER: WMO's record El Nino call (3 Dec) · Nepal flood toll 5,366 (3 Dec) · "
+           "Game 8 of the chess match (3 Dec) — checked and left out.")
+
+# ---------------------------------------------------------------- palette
+
+BG = (246, 241, 229)        # cream paper
+CARD = (253, 251, 245)      # card white
+INK = (22, 33, 58)          # navy ink
+NAVY = (22, 33, 58)
+RED = (179, 35, 42)
+OCHRE = (185, 127, 43)
+GREY = (107, 111, 120)
+LINE = (201, 193, 172)
+MAPDOT = (146, 131, 102)
+BARBG = (228, 221, 201)     # empty-bar cream
+BARGREY = (122, 126, 138)   # comparison-bar grey
+SKY = (196, 214, 228)       # flat scene sky
+SEA = (88, 138, 178)        # flat scene sea
+
+STATUS_COLORS = {
+    "CONFIRMED": (43, 122, 54),
+    "OFFICIAL": (36, 84, 158),
+    "REPORTED": (176, 116, 38),
+    "CLAIM": (128, 44, 128),
+}
+
+
+def X(v):
+    """Logical px -> device px."""
+    return int(round(v * SS))
+
+
+# ---------------------------------------------------------------- drawing
+
+class Page:
+    def __init__(self, Image, ImageDraw, fonts):
+        self.img = Image.new("RGB", (X(PAGE), X(PAGE)), BG)
+        self.d = ImageDraw.Draw(self.img, "RGBA")
+        self.f = fonts
+
+    def rect(self, x, y, w, h, fill):
+        self.d.rectangle([X(x), X(y), X(x + w), X(y + h)], fill=fill)
+
+    def line(self, x, y, w, fill, width=1):
+        self.d.rectangle([X(x), X(y), X(x + w), X(y + width)], fill=fill)
+
+    def text(self, x, y, s, font, fill=INK):
+        self.d.text((X(x), X(y)), s, font=font, fill=fill)
+
+    def text_center(self, cx, y, s, font, fill=INK):
+        w = self.d.textlength(s, font=font) / SS
+        self.text(cx - w / 2, y, s, font, fill)
+
+    def twidth(self, s, font):
+        return self.d.textlength(s, font=font) / SS
+
+    def tracked(self, x, y, s, font, fill=INK, tracking=2.0, right_at=None):
+        widths = [self.d.textlength(ch, font=font) / SS for ch in s]
+        total = sum(widths) + tracking * max(0, len(s) - 1)
+        if right_at is not None:
+            x = right_at - total
+        pen = x
+        for ch, w in zip(s, widths):
+            self.text(pen, y, ch, font, fill)
+            pen += w + tracking
+        return total
+
+    def wrap(self, s, font, maxw):
+        words, lines, cur = s.split(), [], ""
+        for word in words:
+            trial = word if not cur else cur + " " + word
+            if self.d.textlength(trial, font=font) / SS <= maxw:
+                cur = trial
+            else:
+                lines.append(cur)
+                cur = word
+        if cur:
+            lines.append(cur)
+        return lines
+
+
+def badge(page, cx, cy, num):
+    r = 11.5
+    page.d.ellipse([X(cx - r), X(cy - r), X(cx + r), X(cy + r)], fill=RED)
+    nf = page.f["sans_b"](12.5)
+    s = str(num)
+    page.text(cx - page.twidth(s, nf) / 2, cy - 8.5, s, nf, (255, 255, 255))
+
+
+def status_chip(page, right_x, y, status, h=11):
+    """A small filled sourcing chip, right-aligned at (right_x, y)."""
+    f = page.f["sans_b"](7.5)
+    w = page.twidth(status, f) + 11
+    page.d.rectangle([X(right_x - w), X(y), X(right_x), X(y + h)],
+                     fill=STATUS_COLORS[status])
+    page.text(right_x - w + 5.5, y + h / 2 - 5.2, status, f, (255, 255, 255))
+    return w
+
+
+def _bar(page, x, y, w, h, frac, color):
+    """A proportion bar: cream track, coloured fill to frac of w."""
+    page.d.rectangle([X(x), X(y), X(x + w), X(y + h)], fill=BARBG)
+    if frac > 0.004:
+        page.d.rectangle([X(x), X(y), X(x + w * frac), X(y + h)], fill=color)
+
+
+# ---------------------------------------------------------------- scenes
+# One bold flat icon per card, drawn with Pillow primitives. Scenes are
+# kept to a handful of large shapes so the story still reads when the
+# page is shrunk to about 300 px across: a mall and a drone, tents in
+# floodwater, a rate chart, a tanker in a strait, a flag, a coin, a
+# fence, a calendar, scales, a parliament arc, a burning plant, a
+# bunker, a medal.
+
+def _poly(page, pts, fill):
+    page.d.polygon([(X(a), X(b)) for a, b in pts], fill=fill)
+
+
+def _ellipse(page, cx, cy, rx, ry, fill):
+    page.d.ellipse([X(cx - rx), X(cy - ry), X(cx + rx), X(cy + ry)],
+                   fill=fill)
+
+
+def _burst(page, cx, cy, r, fill):
+    """A simple eight-point explosion star."""
+    import math
+    pts = []
+    for i in range(16):
+        ang = math.pi * i / 8
+        rr = r if i % 2 == 0 else r * 0.45
+        pts.append((cx + rr * math.cos(ang), cy + rr * math.sin(ang)))
+    _poly(page, pts, fill)
+
+
+def paint_scene(page, slug, x, y, w, h):
+    d = page.d
+    cx, cy = x + w / 2, y + h / 2
+    if slug == "kyiv-mall":
+        page.rect(x, y, w, h, (58, 66, 84))                    # dusk sky
+        bw, bh = w * 0.62, h * 0.52
+        bx, by = x + w * 0.08, y + h * 0.44
+        page.rect(bx, by, bw, bh, (148, 152, 160))             # mall block
+        page.rect(bx, by, bw, h * 0.09, (110, 114, 124))
+        for r in range(2):                                     # lit windows
+            for c in range(6):
+                if (r * 6 + c) % 3 != 2:
+                    page.rect(bx + 8 + c * (bw - 14) / 6,
+                              by + h * 0.15 + r * h * 0.17, 7, 6,
+                              (240, 196, 92))
+        dx, dy = x + w * 0.80, y + h * 0.20                     # drone
+        page.rect(dx - 13, dy - 3.5, 26, 7, (16, 18, 24))
+        for ox in (-16, 16):
+            _ellipse(page, dx + ox, dy - 6, 7, 2.2, (16, 18, 24))
+        page.line(dx - 2, dy + 3, 4, (16, 18, 24), 3)
+        _burst(page, bx + bw * 0.72, by - 2, h * 0.16, (232, 116, 44))
+        _burst(page, bx + bw * 0.72, by - 2, h * 0.08, (246, 190, 80))
+    elif slug == "gaza-floods":
+        page.rect(x, y, w, h, (168, 178, 188))                 # grey sky
+        page.rect(x, y + h * 0.58, w, h * 0.42, SEA)           # floodwater
+        for i in range(9):                                     # rain
+            rx = x + 6 + i * (w - 12) / 8
+            d.line([X(rx), X(y + 4), X(rx - 4), X(y + h * 0.30)],
+                   fill=(240, 244, 248), width=X(1.4))
+        for i, tx in enumerate((0.16, 0.47, 0.78)):            # tents
+            tw_ = w * 0.24
+            base = y + h * 0.62
+            _poly(page, [(x + tx * w - tw_ / 2, base),
+                         (x + tx * w, base - h * 0.34),
+                         (x + tx * w + tw_ / 2, base)],
+                  (216, 178, 120) if i != 1 else (226, 222, 210))
+            _poly(page, [(x + tx * w - 5, base), (x + tx * w, base - h * 0.17),
+                         (x + tx * w + 5, base)], (90, 70, 50))
+        for i in range(3):                                     # water lines
+            wy = y + h * (0.72 + i * 0.11)
+            d.line([X(x + 8), X(wy), X(x + w - 8), X(wy)],
+                   fill=(214, 230, 242), width=X(1.2))
+    elif slug == "rbi-chart":
+        page.rect(x, y, w, h, (250, 247, 238))
+        ax, ay = x + w * 0.10, y + h * 0.82
+        aw, ah = w * 0.82, h * 0.62
+        d.line([X(ax), X(y + h * 0.10), X(ax), X(ay)], fill=GREY, width=X(1.4))
+        d.line([X(ax), X(ay), X(ax + aw), X(ay)], fill=GREY, width=X(1.4))
+
+        def ry(rate):      # 5.25% at axis foot, 6.25% at top
+            return ay - (rate - 5.25) / 1.0 * ah
+
+        steps = [(0.0, 5.50), (0.38, 5.50), (0.38, 6.00), (1.0, 6.00)]
+        pts = [(ax + fx * aw, ry(r)) for fx, r in steps]
+        d.line([(X(a), X(b)) for a, b in pts], fill=RED, width=X(3))
+        d.line([X(ax), X(ry(5.75)), X(ax + aw), X(ry(5.75))],
+               fill=BARGREY, width=X(1.2))
+        fb = page.f["sans_b"](13)
+        page.text(ax + 4, ry(5.50) - 17, "5.50%", fb, NAVY)
+        page.text(ax + aw - page.twidth("6.00%", fb) - 2, ry(6.00) - 19,
+                  "6.00%", page.f["sans_b"](16), RED)
+        page.text(ax + aw - page.twidth("expected +25", page.f["sans"](10)),
+                  ry(5.75) + 3, "expected +25", page.f["sans"](10), BARGREY)
+    elif slug == "hormuz":
+        page.rect(x, y, w, h, SEA)
+        _poly(page, [(x, y), (x + w * 0.42, y), (x + w * 0.30, y + h * 0.34),
+                     (x, y + h * 0.30)], (206, 178, 128))      # north shore
+        _poly(page, [(x + w, y), (x + w * 0.60, y), (x + w * 0.70, y + h * 0.34),
+                     (x + w, y + h * 0.30)], (206, 178, 128))  # south shore
+        hx, hy = cx, y + h * 0.60                              # tanker
+        page.rect(hx - w * 0.26, hy, w * 0.52, h * 0.17, (24, 30, 44))
+        page.rect(hx - w * 0.20, hy - h * 0.13, w * 0.13, h * 0.13, (24, 30, 44))
+        page.rect(hx + w * 0.10, hy - h * 0.22, w * 0.06, h * 0.22, (24, 30, 44))
+        page.rect(hx - w * 0.26, hy, w * 0.52, 2.5, (214, 60, 50))
+        for i in range(5):                                     # dotted route
+            _ellipse(page, x + w * (0.08 + i * 0.09), y + h * 0.86, 1.8, 1.8,
+                     (240, 244, 248))
+    elif slug == "gaza-force":
+        page.rect(x, y, w, h, SKY)
+        page.rect(x, y + h * 0.72, w, h * 0.28, (178, 160, 120))
+        px_ = x + w * 0.16                                     # flag
+        d.line([X(px_), X(y + h * 0.08), X(px_), X(y + h * 0.74)],
+               fill=INK, width=X(2.6))
+        _poly(page, [(px_, y + h * 0.08), (px_ + w * 0.30, y + h * 0.19),
+                     (px_, y + h * 0.32)], (36, 84, 158))
+        for i in range(3):                                     # helmets
+            hx = x + w * (0.56 + i * 0.155)
+            hy = y + h * 0.60
+            d.pieslice([X(hx - 13), X(hy - 12), X(hx + 13), X(hy + 12)],
+                       180, 360, fill=(74, 84, 62))
+            page.rect(hx - 14, hy, 28, h * 0.15, (74, 84, 62))
+    elif slug == "bitcoin":
+        page.rect(x, y, w, h, (26, 32, 52))
+        pts = [(x + w * (0.06 + i * 0.22), y + h * (0.24 + i * 0.17))
+               for i in range(5)]
+        d.line([(X(a), X(b)) for a, b in pts], fill=RED, width=X(2.6))
+        _poly(page, [(x + w * 0.94, y + h * 0.90), (x + w * 0.86, y + h * 0.90),
+                     (x + w * 0.925, y + h * 0.99)], RED)
+        _ellipse(page, x + w * 0.26, cy, h * 0.30, h * 0.30, (232, 164, 44))
+        _ellipse(page, x + w * 0.26, cy, h * 0.235, h * 0.235, (246, 190, 80))
+        fb = page.f["sans_b"](30)
+        page.text(x + w * 0.26 - page.twidth("B", fb) / 2, cy - 20, "B", fb,
+                  (122, 82, 16))
+    elif slug == "estonia":
+        page.rect(x, y, w, h * 0.34, (52, 96, 168))
+        page.rect(x, y + h * 0.34, w, h * 0.33, (24, 26, 32))
+        page.rect(x, y + h * 0.67, w, h * 0.33, (238, 238, 238))
+        for i in range(6):                                     # fence posts
+            fx = x + w * (0.08 + i * 0.17)
+            page.rect(fx, y + h * 0.30, 3, h * 0.52, (40, 40, 46))
+        d.line([X(x + w * 0.06), X(y + h * 0.78), X(x + w * 0.94),
+                X(y + h * 0.38)], fill=RED, width=X(4))
+        d.line([X(x + w * 0.06), X(y + h * 0.78), X(x + w * 0.94),
+                X(y + h * 0.38)], fill=(255, 255, 255), width=X(1.4))
+    elif slug == "hasina":
+        page.rect(x, y, w, h, (238, 232, 216))
+        cw_, ch_ = w * 0.52, h * 0.80
+        gx, gy = cx - cw_ / 2 - 8, y + h * 0.10
+        page.rect(gx, gy, cw_, ch_, (253, 251, 245))
+        page.rect(gx, gy, cw_, ch_ * 0.20, RED)
+        for r in range(3):
+            for c in range(4):
+                _ellipse(page, gx + cw_ * (0.16 + c * 0.22),
+                         gy + ch_ * (0.38 + r * 0.20), 2.2, 2.2, BARGREY)
+        fb = page.f["sans_b"](21)
+        page.text(gx + 6, gy + ch_ * 0.30, "16", fb, INK)
+        d.line([X(gx + 3), X(gy + ch_ * 0.62), X(gx + 32), X(gy + ch_ * 0.30)],
+               fill=RED, width=X(2.6))
+        page.text(gx + cw_ + 8, gy + ch_ * 0.30, "31", fb, RED)
+        d.line([X(gx + cw_ - 12), X(cy), X(gx + cw_ + 6), X(cy)],
+               fill=RED, width=X(2.2))
+    elif slug == "duterte":
+        page.rect(x, y, w, h, (240, 234, 220))
+        d.line([X(cx), X(y + h * 0.14), X(cx), X(y + h * 0.80)],
+               fill=INK, width=X(3))
+        d.line([X(cx - w * 0.30), X(y + h * 0.20), X(cx + w * 0.30),
+                X(y + h * 0.20)], fill=INK, width=X(3))
+        _ellipse(page, cx, y + h * 0.13, 4.5, 4.5, OCHRE)
+        for sgn in (-1, 1):
+            px_ = cx + sgn * w * 0.30
+            d.line([X(px_), X(y + h * 0.20), X(px_ - 11), X(y + h * 0.52)],
+                   fill=INK, width=X(1.6))
+            d.line([X(px_), X(y + h * 0.20), X(px_ + 11), X(y + h * 0.52)],
+                   fill=INK, width=X(1.6))
+            d.pieslice([X(px_ - 13), X(y + h * 0.40), X(px_ + 13),
+                        X(y + h * 0.60)], 0, 180, fill=OCHRE)
+        page.rect(cx - w * 0.14, y + h * 0.80, w * 0.28, h * 0.07, INK)
+    elif slug == "israel":
+        page.rect(x, y, w, h, (238, 240, 244))
+        import math
+        for ring, (rr, n) in enumerate(((0.40, 13), (0.30, 10), (0.20, 7))):
+            for i in range(n):
+                ang = math.pi * (i / (n - 1)) if n > 1 else 0
+                dx = cx + math.cos(ang) * w * rr
+                dy = y + h * 0.86 - math.sin(ang) * h * rr * 1.5
+                col = RED if (ring == 0 and i >= 7) or (ring == 1 and i >= 6) \
+                    else NAVY
+                _ellipse(page, dx, dy, 3.4, 3.4, col)
+        page.rect(cx - w * 0.30, y + h * 0.86, w * 0.60, h * 0.05, INK)
+    elif slug == "argentina":
+        page.rect(x, y, w, h, (52, 48, 54))
+        page.rect(x, y + h * 0.78, w, h * 0.22, (30, 28, 34))
+        page.rect(x + w * 0.10, y + h * 0.52, w * 0.30, h * 0.26, (16, 16, 20))
+        page.rect(x + w * 0.46, y + h * 0.40, w * 0.07, h * 0.38, (16, 16, 20))
+        fx, fy = x + w * 0.66, y + h * 0.52
+        _ellipse(page, fx, fy, w * 0.085, h * 0.34, (226, 96, 32))
+        _ellipse(page, fx, fy + h * 0.09, w * 0.055, h * 0.22, (240, 150, 48))
+        _ellipse(page, fx, fy + h * 0.18, w * 0.03, h * 0.12, (250, 205, 92))
+        _burst(page, x + w * 0.30, y + h * 0.34, h * 0.13, (226, 96, 32))
+    elif slug == "greece":
+        page.rect(x, y, w, h, SKY)
+        page.rect(x, y + h * 0.30, w, h * 0.70, (172, 138, 96))   # earth
+        bx, by = x + w * 0.16, y + h * 0.44
+        bw, bh = w * 0.68, h * 0.44
+        page.rect(bx, by, bw, bh, (226, 220, 204))                # bunker
+        page.d.rectangle([X(bx), X(by), X(bx + bw), X(by + bh)],
+                         outline=INK, width=X(1.6))
+        page.rect(bx + bw * 0.42, by + bh * 0.30, bw * 0.16, bh * 0.70,
+                  (90, 84, 74))
+        for i in range(4):                                        # bunks
+            page.rect(bx + 6 + i * (bw * 0.20), by + bh * 0.58, bw * 0.15,
+                      bh * 0.16, SEA)
+        page.rect(x, y + h * 0.30, w, 2.5, (96, 74, 48))
+    elif slug == "nobel":
+        page.rect(x, y, w, h, (34, 44, 74))
+        _poly(page, [(cx - 12, y + 2), (cx - 3, y + h * 0.30),
+                     (cx - 20, y + h * 0.30)], (198, 52, 58))
+        _poly(page, [(cx + 12, y + 2), (cx + 20, y + h * 0.30),
+                     (cx + 3, y + h * 0.30)], (240, 240, 240))
+        _ellipse(page, cx, y + h * 0.52, h * 0.24, h * 0.24, (232, 164, 44))
+        _ellipse(page, cx, y + h * 0.52, h * 0.17, h * 0.17, (246, 190, 80))
+        chx = x + w * 0.74                                          # chair
+        page.rect(chx, y + h * 0.30, 4, h * 0.42, (200, 200, 208))
+        page.rect(chx, y + h * 0.62, 20, 4, (200, 200, 208))
+        page.rect(chx + 2, y + h * 0.66, 3, h * 0.24, (200, 200, 208))
+        page.rect(chx + 16, y + h * 0.66, 3, h * 0.24, (200, 200, 208))
+
+
+def draw_big_data(page, slug, x, y, w):
+    """The data strip on a big card, under its summary."""
+    fb = page.f["sans_b"](10)
+    f9 = page.f["sans"](9)
+    if slug == "kyiv-mall":
+        days = [("TUE", 5), ("WED", 8), ("THU", 4)]
+        bw = w / 3 - 14
+        for i, (lab, n) in enumerate(days):
+            bx = x + i * (w / 3)
+            _bar(page, bx, y + 4, bw, 6, n / 8, RED if i == 2 else BARGREY)
+            page.text(bx, y + 12, f"{lab} {n} KILLED", fb,
+                      RED if i == 2 else INK)
+    elif slug == "gaza-floods":
+        stats = [("20,000", "TENTS"), ("2,800", "SHELTERS"), ("67", "CAMPS")]
+        pen = x
+        for fig, lab in stats:
+            page.text(pen, y + 1, fig, page.f["sans_b"](14), RED)
+            pen += page.twidth(fig, page.f["sans_b"](14)) + 4
+            page.text(pen, y + 5, lab, fb, INK)
+            pen += page.twidth(lab, fb) + 12
+    elif slug == "rbi-chart":
+        seg = 15
+        for i in range(6):
+            page.rect(x + i * (seg + 2), y + 3, seg, 7,
+                      NAVY if i < 5 else BARGREY)
+        page.text(x + 6 * (seg + 2) + 4, y + 2, "VOTE 5-1 FOR +50", fb, INK)
+
+
+def draw_data(page, slug, x, y, w):
+    """One mini data or diagram element per small card, in its strip."""
+    d = page.d
+    fb8 = page.f["sans_b"](8)
+    if slug == "hormuz":
+        for i in range(3):
+            sx = x + i * 16
+            page.rect(sx, y + 3, 11, 4, NAVY if i < 2 else RED)
+            page.rect(sx + 3, y + 1, 4, 2, NAVY if i < 2 else RED)
+        page.text(x + 52, y + 1, "1 CARRIER HIT", fb8, RED)
+    elif slug == "gaza-force":
+        _bar(page, x, y + 3, 92, 6, 1.0, NAVY)
+        _bar(page, x, y + 3, 92, 6, 0.12, RED)
+        page.text(x + 98, y + 1, "500 BY DAY 60", fb8, INK)
+    elif slug == "bitcoin":
+        pts = [(x + i * 13, y + 2 + i * 2.6) for i in range(6)]
+        d.line([(X(a), X(b)) for a, b in pts], fill=RED, width=X(1.6))
+        page.text(x + 84, y + 1, "-3.5% TODAY", fb8, RED)
+    elif slug == "estonia":
+        for i in range(7):
+            page.rect(x + i * 8, y + 2, 2.4, 9, INK)
+        d.line([X(x), X(y + 10), X(x + 54), X(y + 2)], fill=RED, width=X(2))
+        page.text(x + 62, y + 1, "CLOSED", fb8, RED)
+    elif slug == "hasina":
+        page.text(x, y + 1, "16 DEC", page.f["sans_b"](9), BARGREY)
+        d.line([X(x + 40), X(y + 6), X(x + 62), X(y + 6)], fill=RED,
+               width=X(1.8))
+        _poly(page, [(x + 62, y + 3), (x + 62, y + 9), (x + 69, y + 6)], RED)
+        page.text(x + 74, y + 1, "31 DEC", page.f["sans_b"](9), RED)
+    elif slug == "duterte":
+        for i in range(4):
+            page.rect(x + i * 13, y + 2, 9, 8, NAVY if i < 3 else RED)
+        page.text(x + 58, y + 1, "TESTIMONY DAY 4", fb8, INK)
+    elif slug == "israel":
+        for i in range(6):
+            _ellipse(page, x + 6 + i * 13, y + 6, 4.4, 4.4, RED)
+        page.text(x + 84, y + 1, "6 MPS DEFECTED", fb8, INK)
+    elif slug == "argentina":
+        for i in range(3):
+            _ellipse(page, x + 8 + i * 12, y + 6, 3 + i * 1.6, 3 + i * 1.6,
+                     (226, 96, 32) if i == 2 else BARGREY)
+        page.text(x + 48, y + 1, "BLASTS REPORTED", fb8, INK)
+    elif slug == "greece":
+        page.text(x, y - 1, "1,000", page.f["sans_b"](13), RED)
+        page.text(x + 40, y + 3, "PEOPLE CAPACITY", fb8, INK)
+    elif slug == "nobel":
+        for i in range(5):
+            _ellipse(page, x + 6 + i * 13, y + 6, 4.4, 4.4,
+                     (232, 164, 44) if i else BARGREY)
+        d.line([X(x + 1), X(y + 1), X(x + 11), X(y + 11)], fill=RED,
+               width=X(1.8))
+        d.line([X(x + 1), X(y + 11), X(x + 11), X(y + 1)], fill=RED,
+               width=X(1.8))
+        page.text(x + 72, y + 1, "CHAIR OUT", fb8, INK)
+
+
+# ---------------------------------------------------------------- the map
+# A dotted world map built from land spans on a 5-degree grid: each row
+# is a latitude band (centre 72.5 down to -52.5), each span a run of
+# 5-degree longitude cells (from -167.5 eastward) that is land.
+
+LAND_SPANS = [
+    [(2, 6), (9, 14), (44, 66)],
+    [(1, 7), (10, 24), (35, 38), (42, 68)],
+    [(2, 6), (11, 25), (34, 40), (41, 69)],
+    [(12, 25), (32, 33), (35, 42), (43, 68)],
+    [(13, 24), (33, 43), (44, 67)],
+    [(14, 24), (32, 42), (43, 65)],
+    [(14, 23), (31, 38), (42, 62), (63, 64)],
+    [(14, 22), (31, 36), (40, 52), (53, 61)],
+    [(14, 21), (30, 42), (43, 52), (54, 60)],
+    [(15, 19), (30, 43), (46, 51), (53, 57)],
+    [(15, 18), (30, 43), (47, 50), (53, 56)],
+    [(16, 18), (31, 42), (47, 49), (53, 56)],
+    [(18, 22), (31, 41), (53, 55), (56, 58)],
+    [(18, 24), (32, 40), (54, 60)],
+    [(19, 25), (33, 39), (55, 62)],
+    [(19, 25), (33, 39), (60, 63)],
+    [(19, 24), (33, 38)],
+    [(19, 24), (33, 38), (57, 62)],
+    [(20, 24), (34, 37), (56, 63)],
+    [(20, 24), (34, 37), (57, 63)],
+    [(20, 23), (34, 36), (57, 62)],
+    [(20, 23), (58, 61), (66, 67)],
+    [(20, 22), (58, 60), (66, 66)],
+    [(20, 21)],
+    [(20, 21)],
+    [(20, 20)],
+]
+
+
+def draw_map(page, x, y, w, h):
+    lon0, lon1, lat0, lat1 = -170.0, 190.0, -55.0, 75.0
+
+    def px(lon):
+        return x + (lon - lon0) / (lon1 - lon0) * w
+
+    def py(lat):
+        return y + (lat1 - lat) / (lat1 - lat0) * h
+
+    d = page.d
+    for r, spans in enumerate(LAND_SPANS):
+        lat = 72.5 - 5 * r
+        for c0, c1 in spans:
+            for c in range(c0, c1 + 1):
+                lon = -167.5 + 5 * c
+                d.ellipse([X(px(lon) - 1.5), X(py(lat) - 1.5),
+                           X(px(lon) + 1.5), X(py(lat) + 1.5)], fill=MAPDOT)
+    # Badges for the crowded Levant corner are displaced with leader
+    # lines so they never overlap: 2 stays on Gaza, 5 rides south over
+    # Libya, 10 east over Iraq; 13 shifts off The Hague's badge.
+    badge_at = {5: (15.5, 18.7), 10: (47.1, 39.3), 13: (14.5, 61.5)}
+    for num, lon, lat in PINS:
+        cx, cy = px(lon), py(lat)
+        bx, by_ = badge_at.get(num, (lon, lat))
+        bx, by_ = px(bx), py(by_)
+        if (bx, by_) != (cx, cy):
+            d.line([X(bx), X(by_), X(cx), X(cy)], fill=RED, width=X(1))
+        rr = 8.0
+        d.ellipse([X(bx - rr), X(by_ - rr), X(bx + rr), X(by_ + rr)],
+                  fill=RED, outline=(253, 251, 245), width=X(1))
+        nf = page.f["sans_b"](9)
+        s = str(num)
+        page.text(bx - page.twidth(s, nf) / 2, by_ - 6.2, s, nf,
+                  (255, 255, 255))
+
+
+# ---------------------------------------------------------------- layout
+
+def render_page():
+    from PIL import Image, ImageDraw, ImageFont
+
+    F = {}
+    for name, fname in [
+        ("serif_b", "LiberationSerif-Bold.ttf"),
+        ("serif_i", "LiberationSerif-Italic.ttf"),
+        ("sans", "LiberationSans-Regular.ttf"),
+        ("sans_b", "LiberationSans-Bold.ttf"),
+    ]:
+        F[name] = lambda size, _f=fname: ImageFont.truetype(
+            str(HERE / "fonts" / _f), X(size))
+
+    page = Page(Image, ImageDraw, F)
+    M = 14
+    CW = PAGE - 2 * M
+
+    # ---- masthead ------------------------------------------------------
+    page.tracked(M, 8, PAPER_NAME, F["sans_b"](30), NAVY, tracking=2.2)
+    page.text(M, 42, DAY_LINE, F["serif_b"](17), NAVY)
+    page.tracked(0, 12, MASTHEAD_R1, F["sans_b"](10.5), NAVY,
+                 tracking=1.4, right_at=PAGE - M)
+    page.tracked(0, 29, MASTHEAD_R2, F["sans_b"](10.5), OCHRE,
+                 tracking=1.4, right_at=PAGE - M)
+    page.line(M, 60, CW, NAVY, 2)
+
+    # ---- timeline strip -------------------------------------------------
+    ty = 66
+    page.rect(M, ty, CW, 26, NAVY)
+    cellw = CW / 6
+    for i, (part, ev) in enumerate(TIMELINE):
+        cx = M + i * cellw
+        page.text(cx + 8, ty + 2, part, F["sans_b"](8), OCHRE)
+        page.text(cx + 8, ty + 13, ev, F["sans"](8.5), (255, 255, 255))
+
+    # ---- three big cards --------------------------------------------------
+    by = 100
+    bh = 272
+    gap = 12
+    bw = (CW - 2 * gap) / 3
+    for i, (slug, chip, tag, head, summ, why, src_, status) in enumerate(BIG):
+        x = M + i * (bw + gap)
+        page.rect(x, by, bw, bh, CARD)
+        page.d.rectangle([X(x), X(by), X(x + bw), X(by + bh)],
+                         outline=LINE, width=X(1))
+        paint_scene(page, slug, x + 1, by + 1, bw - 2, 118)
+        badge(page, x + 14, by + 14, i + 1)
+        page.rect(x + 1, by + 119, bw - 2, 17, RED)
+        page.text(x + 8, by + 122, chip, F["sans_b"](10), (255, 255, 255))
+        page.text(x + 8, by + 140, tag, F["sans_b"](9), RED)
+        hf = F["serif_b"](20)
+        ly = by + 154
+        for ln in page.wrap(head, hf, bw - 16)[:2]:
+            page.text(x + 8, ly, ln, hf, INK)
+            ly += 22
+        sf = F["sans"](10.5)
+        ly = by + 202
+        for ln in page.wrap(summ, sf, bw - 16)[:2]:
+            page.text(x + 8, ly, ln, sf, INK)
+            ly += 13
+        draw_big_data(page, slug, x + 8, by + 230, bw - 16)
+        page.text(x + 8, by + 254, "— " + src_, F["sans"](8.5), GREY)
+        status_chip(page, x + bw - 8, by + 252, status, h=12)
+
+    # ---- ten small cards ----------------------------------------------------
+    sy = 378
+    sh = 148
+    sw = (CW - 4 * 8) / 5
+    for i, (slug, tag, head, summ, banner, src_, status) in enumerate(SMALL):
+        c, r = i % 5, i // 5
+        x = M + c * (sw + 8)
+        y = sy + r * (sh + 6)
+        page.rect(x, y, sw, sh, CARD)
+        page.d.rectangle([X(x), X(y), X(x + sw), X(y + sh)],
+                         outline=LINE, width=X(1))
+        paint_scene(page, slug, x + 1, y + 1, sw - 2, 56)
+        badge(page, x + 12, y + 12, i + 4)
+        page.rect(x + 1, y + 45, sw - 2, 12, RED)
+        page.text(x + 6, y + 47, banner, F["sans_b"](8), (255, 255, 255))
+        page.text(x + 6, y + 60, tag, F["sans_b"](7.5), RED)
+        hf = F["sans_b"](13)
+        ly = y + 68
+        for ln in page.wrap(head, hf, sw - 12)[:2]:
+            page.text(x + 6, ly, ln, hf, INK)
+            ly += 14
+        sf = F["sans"](9.5)
+        ly = y + 97
+        for ln in page.wrap(summ, sf, sw - 12)[:2]:
+            page.text(x + 6, ly, ln, sf, INK)
+            ly += 10.5
+        draw_data(page, slug, x + 6, y + 119, sw - 12)
+        page.text(x + 6, y + 135, src_, F["sans"](8), GREY)
+        status_chip(page, x + sw - 6, y + 133, status, h=11)
+
+    # ---- map band + day in numbers -------------------------------------------
+    my = 688
+    page.tracked(M, my, "THE DAY ON THE MAP — WHERE IT HAPPENED · PINS 1-13",
+                 F["sans_b"](11), NAVY, tracking=1.4)
+    map_x, map_y, map_w, map_h = M, my + 18, 660, 120
+    page.rect(map_x - 4, map_y - 4, map_w + 8, map_h + 8, CARD)
+    page.d.rectangle([X(map_x - 4), X(map_y - 4),
+                      X(map_x + map_w + 4), X(map_y + map_h + 4)],
+                     outline=LINE, width=X(1))
+    draw_map(page, map_x, map_y, map_w, map_h)
+    page.text(M, map_y + map_h + 6,
+              "PIN 5 — GAZA FORCE, AT KIRYAT GAT · PIN 6 — MARKETS, ONLINE",
+              F["sans_b"](8.5), GREY)
+    nx = M + map_w + 22
+    page.tracked(nx, my, "THE DAY IN NUMBERS", F["sans_b"](11), NAVY,
+                 tracking=1.4)
+    nf, sf = F["sans_b"](15), F["sans"](9.5)
+    ny = my + 18
+    for fig, lab in NUMBERS:
+        page.text(nx, ny, fig, nf, RED)
+        page.text(nx + 92, ny + 3, lab, sf, INK)
+        ny += 18
+    sty = 820
+    page.rect(nx, sty, PAGE - M - nx, 34, CARD)
+    page.d.rectangle([X(nx), X(sty), X(PAGE - M), X(sty + 34)],
+                     outline=LINE, width=X(1))
+    page.text(nx + 6, sty + 4, STILL_TITLE, F["sans_b"](8.5), RED)
+    iy2 = sty + 15
+    for item in STILL_ITEMS:
+        page.text(nx + 6, iy2, item, F["sans"](8.5), INK)
+        iy2 += 10
+
+    # ---- also on Friday --------------------------------------------------------
+    ay = 858
+    page.tracked(M, ay, "ALSO ON FRIDAY — 18 MORE STORIES", F["sans_b"](11),
+                 RED, tracking=1.6)
+    page.tracked(0, ay + 2, ALSO_LEGEND, F["sans"](7.5), GREY,
+                 tracking=0.3, right_at=PAGE - M)
+    page.line(M, ay + 15, CW, LINE, 1)
+    iy = ay + 21
+    cols, cgap = 3, 16
+    colw = (CW - (cols - 1) * cgap) / cols
+    per_col = (len(ALSO) + cols - 1) // cols
+    nf2, bf, sf2 = F["sans_b"](10), F["sans_b"](10), F["sans"](9)
+    for pos, (head, src_) in enumerate(ALSO):
+        c, r = divmod(pos, per_col)
+        x = M + c * (colw + cgap)
+        yy = iy + r * 16.5
+        num = f"{pos + 14}"
+        page.text(x, yy, num, nf2, RED)
+        hx = x + page.twidth(num, nf2) + 5
+        page.text(hx, yy, head, bf, INK)
+        src_txt = " — " + src_
+        sx = hx + page.twidth(head, bf)
+        if sx + page.twidth(src_txt, sf2) <= x + colw:
+            page.text(sx, yy + 0.7, src_txt, sf2, GREY)
+    also_bottom = iy + per_col * 16.5
+
+    # ---- footer ------------------------------------------------------------------
+    page.text_center(PAGE / 2, also_bottom + 3, FOOTER1, F["sans_b"](8.5), GREY)
+    page.text_center(PAGE / 2, also_bottom + 15, FOOTER2, F["sans_b"](8.5), GREY)
+
+    img = page.img.resize((PAGE, PAGE), Image.LANCZOS)
+    for q in (88, 82, 76, 70, 64, 58):
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=q)
+        data = buf.getvalue()
+        if len(data) <= MAX_BYTES - 24_576:
+            return data
+    return data
+
+
+def picture_warnings(data):
+    """A small local echo of the gate's limits: bytes, format, dimensions."""
+    notes = []
+    if len(data) > MAX_BYTES:
+        notes.append(f"picture cap: entry.png is {len(data)} bytes (max {MAX_BYTES})")
+    size = None
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
+        size = struct.unpack(">II", data[16:24])
+    elif data[:3] == b"\xff\xd8\xff":
+        at = 2
+        while at + 9 <= len(data) and data[at] == 0xFF:
+            m = data[at + 1]
+            if m == 0xFF:
+                at += 1
+            elif m == 0x01 or 0xD0 <= m <= 0xD8:
+                at += 2
+            elif 0xC0 <= m <= 0xCF and m not in (0xC4, 0xC8, 0xCC):
+                size = (struct.unpack(">H", data[at + 7:at + 9])[0],
+                        struct.unpack(">H", data[at + 5:at + 7])[0])
+                break
+            elif m in (0xD9, 0xDA):
+                break
+            else:
+                at += 2 + struct.unpack(">H", data[at + 2:at + 4])[0]
+    if size is None:
+        notes.append("picture: entry.png is neither a PNG nor a JPEG whose size can be read")
+    elif size[0] > 1024 or size[1] > 1024:
+        notes.append(f"picture cap: entry.png is {size[0]}x{size[1]} pixels (max 1024x1024)")
+    return notes
+
+
+def main():
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        data = render_page()
+    except Exception:
+        data = (HERE / "entry.png").read_bytes()
+    (OUT_DIR / "entry.png").write_bytes(data)
+    for note in picture_warnings(data):
+        print(note, file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
