@@ -787,13 +787,13 @@ def draw_map(page, x, y, w, h):
                 d.ellipse([X(px(lon) - 1.5), X(py(lat) - 1.5),
                            X(px(lon) + 1.5), X(py(lat) + 1.5)], fill=MAPDOT)
     # Badges for the crowded Levant corner are displaced with leader
-    # lines so they never overlap: 2 stays on Gaza, 5 rides south over
-    # Libya, 10 east over Iraq; 13 shifts off The Hague's badge.
-    # 11 (Washington) is displaced south-west over Texas so it never
-    # overlaps 6 (New York); 6 rides east over the Atlantic so 11's
-    # leader line ends clear of it.
-    badge_at = {5: (15.5, 18.7), 6: (-64.0, 45.0), 10: (47.1, 39.3),
-                11: (-95.0, 30.0), 13: (14.5, 61.5)}
+    # lines so they never overlap: 2 stays on Gaza, 5 rides just south
+    # over Egypt, 10 just east over Jordan; 13 shifts off The Hague's
+    # badge. 6 (New York) rides just off the New England coast and
+    # 11 (Washington) just inland, both with short leader lines so no
+    # badge ever reads as the wrong place.
+    badge_at = {5: (26.0, 25.0), 6: (-69.0, 44.5), 10: (43.5, 37.5),
+                11: (-82.0, 35.0), 13: (14.5, 61.5)}
     for num, lon, lat in PINS:
         cx, cy = px(lon), py(lat)
         bx, by_ = badge_at.get(num, (lon, lat))
