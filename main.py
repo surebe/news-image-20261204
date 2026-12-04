@@ -317,8 +317,16 @@ def paint_scene(page, slug, x, y, w, h):
     cx, cy = x + w / 2, y + h / 2
     if slug == "kyiv-mall":
         page.rect(x, y, w, h, (58, 66, 84))                    # dusk sky
-        bw, bh = w * 0.62, h * 0.52
-        bx, by = x + w * 0.08, y + h * 0.44
+        page.rect(x + w * 0.70, y + h * 0.22, w * 0.27, h * 0.74,
+                  (44, 50, 64))                                # back tower
+        for r in range(3):
+            for c in range(3):
+                if (r * 3 + c) % 2:
+                    page.rect(x + w * 0.70 + 7 + c * w * 0.085,
+                              y + h * 0.30 + r * h * 0.20, 6, 5,
+                              (226, 178, 84))
+        bw, bh = w * 0.80, h * 0.52
+        bx, by = x + w * 0.04, y + h * 0.44
         page.rect(bx, by, bw, bh, (148, 152, 160))             # mall block
         page.rect(bx, by, bw, h * 0.09, (110, 114, 124))
         for r in range(2):                                     # lit windows
@@ -344,7 +352,7 @@ def paint_scene(page, slug, x, y, w, h):
         page.rect(fx + 3, fy - 16, 30, 2.5, (226, 228, 232))
         _ellipse(page, fx + 9, fy - 2, 4.4, 4.4, (24, 24, 28))
         _ellipse(page, fx + 33, fy - 2, 4.4, 4.4, (24, 24, 28))
-        dx, dy = x + w * 0.80, y + h * 0.20                     # drone
+        dx, dy = x + w * 0.90, y + h * 0.16                     # drone
         page.rect(dx - 13, dy - 3.5, 26, 7, (16, 18, 24))
         for ox in (-16, 16):
             _ellipse(page, dx + ox, dy - 6, 7, 2.2, (16, 18, 24))
