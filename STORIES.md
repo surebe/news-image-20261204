@@ -195,6 +195,14 @@ as such on the page.
   stays in the strip only, as recorded in the refresh note below.
 - Scenes enlarged (big cards 112→120 px, small cards 56→66 px);
   the ALSO panel is light again; layout rebalanced to fit.
+- Maximal round (same night, on Udin's renewed order): a red keyword
+  ticker under the date (all five hooks from this file), band figures
+  19→21 px, big headlines 20→21 px, render supersampling 2→3, the
+  still-to-come box filled with a fourth item, and every small-card
+  data row re-checked against the status chips (five collisions found
+  and fixed). Full written checklist re-run: band↔cards 6/6, Kyiv bars
+  TUE 5 / WED 8 / FRI 4, pins geometric audit (10 on land rects, 3
+  coastal within badge radius), deterministic renders byte-identical.
 
 ## Refresh — 01:00 WIB, 5 December 2026
 

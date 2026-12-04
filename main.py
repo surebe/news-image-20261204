@@ -35,13 +35,15 @@ HERE = Path(__file__).resolve().parent
 OUT_DIR = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
 
 PAGE = 1024          # logical page size, square
-SS = 2               # supersampling factor for smooth type
+SS = 3               # supersampling factor for smooth type
 MAX_BYTES = 1_048_576
 
 # ---------------------------------------------------------------- content
 
 PAPER_NAME = "THE WORLD TODAY"
 DAY_LINE = "Friday 4 December 2026"
+TICKER = ("KYIV MOURNS · HORMUZ CLAIM UNVERIFIED · PAYROLLS -6,000 · "
+          "BITCOIN $50,330 · SINDAROV LEADS 5-3")
 MASTHEAD_R1 = "31 STORIES · 13 IN PICTURES"
 MASTHEAD_R2 = "EVERY STORY SOURCED · ALL DATED"
 
@@ -837,7 +839,8 @@ def render_page():
 
     # ---- masthead ------------------------------------------------------
     page.tracked(M, 8, PAPER_NAME, F["sans_b"](30), NAVY, tracking=2.2)
-    page.text(M, 34, DAY_LINE, F["serif_b"](35), NAVY)
+    page.text(M, 32, DAY_LINE, F["serif_b"](33), NAVY)
+    page.tracked(M, 65, TICKER, F["sans_b"](10), RED, tracking=1.2)
     page.tracked(0, 12, MASTHEAD_R1, F["sans_b"](10.5), NAVY,
                  tracking=1.4, right_at=PAGE - M)
     page.tracked(0, 29, MASTHEAD_R2, F["sans_b"](10.5), OCHRE,
@@ -848,12 +851,12 @@ def render_page():
     page.tracked(M, 82, "FRIDAY IN NUMBERS", F["sans_b"](9.5), RED,
                  tracking=1.6)
     cellw = CW / 6
-    figf, labf, supf = F["sans_b"](19), F["sans"](7.5), F["sans_b"](9)
+    figf, labf, supf = F["sans_b"](21), F["sans"](7.5), F["sans_b"](10)
     for i, ((fig, lab), ref) in enumerate(zip(NUMBERS, NUMREF)):
         cx = M + i * cellw
-        page.text(cx + 2, 91, fig, figf, RED)
+        page.text(cx + 2, 89, fig, figf, RED)
         fw = page.twidth(fig, figf)
-        page.text(cx + 2 + fw + 2, 93, str(ref), supf, NAVY)
+        page.text(cx + 2 + fw + 2, 91, str(ref), supf, NAVY)
         ly = 116
         for ln in page.wrap(lab, labf, cellw - 10)[:2]:
             page.text(cx + 2, ly, ln, labf, INK)
@@ -887,11 +890,11 @@ def render_page():
         page.rect(x + 1, by + 121, bw - 2, 17, RED)
         page.text(x + 8, by + 124, chip, F["sans_b"](10), (255, 255, 255))
         page.text(x + 8, by + 142, tag, F["sans_b"](9), RED)
-        hf = F["serif_b"](20)
-        ly = by + 155
+        hf = F["serif_b"](21)
+        ly = by + 153
         for ln in page.wrap(head, hf, bw - 16)[:2]:
             page.text(x + 8, ly, ln, hf, INK)
-            ly += 22
+            ly += 23
         sf = F["sans"](10)
         ly = by + 203
         for ln in page.wrap(summ, sf, bw - 16)[:2]:
