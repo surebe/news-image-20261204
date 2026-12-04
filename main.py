@@ -779,13 +779,15 @@ def draw_map(page, x, y, w, h):
         return y + (lat1 - lat) / (lat1 - lat0) * h
 
     d = page.d
+    d.rectangle([X(x), X(y), X(x + w), X(y + h)], fill=(216, 230, 235))
     for r, spans in enumerate(LAND_SPANS):
         lat = 72.5 - 5 * r
+        y0, y1 = py(lat + 2.6), py(lat - 2.6)
         for c0, c1 in spans:
-            for c in range(c0, c1 + 1):
-                lon = -167.5 + 5 * c
-                d.ellipse([X(px(lon) - 1.5), X(py(lat) - 1.5),
-                           X(px(lon) + 1.5), X(py(lat) + 1.5)], fill=MAPDOT)
+            x0 = px(-167.5 + 5 * c0 - 2.6)
+            x1 = px(-167.5 + 5 * c1 + 2.6)
+            d.rectangle([X(x0), X(y0), X(x1), X(y1)],
+                        fill=(203, 190, 156))
     # Badges for the crowded Levant corner are displaced with leader
     # lines so they never overlap: 2 stays on Gaza, 5 rides just south
     # over Egypt, 10 just east over Jordan; 13 shifts off The Hague's
