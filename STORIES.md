@@ -164,7 +164,10 @@ as such on the page.
 
 ## The day in numbers (panel)
 
-- **4** — killed at Kyiv's Oasis mall · reports
+- **13** — killed in Kyiv, Tuesday-Wednesday strikes (5 + 8) · Guardian
+  (the page's lead band figure since the 5 Dec upgrade; the mall's four
+  are inside card 1's text, and card 1's bars read TUE 5 / WED 8 / FRI 4 —
+  the third bar's label was corrected from THU to FRI in the same round)
 - **20,000** — tents flooded in Gaza · UN
 - **6.00%** — India's new repo rate · RBI
 - **$50,330** — bitcoin, lowest since Aug 2024 · Reuters
@@ -180,6 +183,18 @@ as such on the page.
 - Resolved Friday: US November payrolls — OUT, -6,000 (see card 11).
   Next marker: Fed decision, Wednesday 9 December (~95% priced for
   a 25-point hike).
+
+## Upgrade — 5 December 2026 (post-submit, on Udin's order)
+
+- Lead reframed: card 1 is now "Kyiv holds a day of mourning" — three
+  days of strikes killed 18 in the capital (5 Tue + 8 Wed + 5 Fri, the
+  Friday five including the four at the Oasis mall), all from the
+  Guardian figures already documented in card 1 above.
+- The timeline strip (removed in the 4 Dec craft round) is restored
+  with the day-part items as originally built; the 918-drones item
+  stays in the strip only, as recorded in the refresh note below.
+- Scenes enlarged (big cards 112→120 px, small cards 56→66 px);
+  the ALSO panel is light again; layout rebalanced to fit.
 
 ## Refresh — 01:00 WIB, 5 December 2026
 

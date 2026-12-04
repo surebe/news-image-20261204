@@ -57,10 +57,10 @@ TIMELINE = [
 
 # (slug, chip, tag, headline, summary, why, source, status) — the big cards.
 BIG = [
-    ("kyiv-mall", "3RD DAY OF STRIKES", "UKRAINE · WAR",
-     "Russia bombs Kyiv for a third day; mall hit",
-     "A drone hit the roof of the Oasis mall in Obolon before 9am, "
-     "killing four. Kyiv holds a day of mourning for the week's dead.",
+    ("kyiv-mall", "DAY OF MOURNING", "UKRAINE · WAR",
+     "Kyiv holds a day of mourning",
+     "Three days of strikes killed 18 in the capital — a drone hit "
+     "the Oasis mall in Obolon before 9am Friday, killing four.",
      "Daytime strikes reach the capital's heart.", "Guardian · Kyiv Ind.",
      "CONFIRMED"),
     ("gaza-floods", "20,000 TENTS FLOODED", "GAZA · HUMANITARIAN",
@@ -105,7 +105,7 @@ SMALL = [
      "DAY 4 AT THE HAGUE", "Reports", "REPORTED"),
     ("israel", "ISRAEL · POLITICS",
      "Eisenkot nears ousting Netanyahu",
-     "Deals with Bennett move him closer to power.",
+     "Six MPs defected as Bennett deals near power.",
      "COALITION DEALS", "IBC Times", "REPORTED"),
     ("payrolls", "US · ECONOMY",
      "US jobs fall; payrolls -6,000",
@@ -133,7 +133,7 @@ PINS = [
 
 # (big figure, label) — the day in numbers panel.
 NUMBERS = [
-    ("4", "killed at Kyiv's Oasis mall · reports"),
+    ("13", "killed in Kyiv Tue-Wed · Guardian"),
     ("20,000", "tents flooded in Gaza · UN"),
     ("6.00%", "India's new repo rate · RBI"),
     ("$50,330", "bitcoin, lowest since Aug 2024 · Reuters"),
@@ -149,6 +149,7 @@ STILL_TITLE = "STILL TO COME — FRIDAY"
 STILL_ITEMS = [
     "• Chess Game 9 in Geneva — result tonight",
     "• US stocks close after jobs miss",
+    "• Next: Fed decision Wed 9 Dec",
 ]
 
 # (headline, source) — stories 14..31 in the also-on-Friday list.
@@ -648,7 +649,7 @@ def draw_big_data(page, slug, x, y, w):
     fb = page.f["sans_b"](10)
     f9 = page.f["sans"](9)
     if slug == "kyiv-mall":
-        days = [("TUE", 5), ("WED", 8), ("THU", 4)]
+        days = [("TUE", 5), ("WED", 8), ("FRI", 4)]
         bw = w / 3 - 14
         for i, (lab, n) in enumerate(days):
             bx = x + i * (w / 3)
@@ -686,20 +687,22 @@ def draw_data(page, slug, x, y, w):
             page.rect(sx + 3, y + 1, 4, 2, NAVY if i < 2 else RED)
         page.text(x + 52, y + 1, "1 CARRIER HIT", fb8, RED)
     elif slug == "gaza-force":
-        _bar(page, x, y + 3, 92, 6, 1.0, NAVY)
-        _bar(page, x, y + 3, 92, 6, 0.12, RED)
-        page.text(x + 98, y + 1, "500 BY DAY 60", fb8, INK)
+        _bar(page, x, y + 2, 60, 5, 1.0, NAVY)
+        _bar(page, x, y + 2, 60, 5, 0.12, RED)
+        page.text(x + 66, y + 1, "500 BY DAY 60", page.f["sans_b"](7.5), INK)
     elif slug == "bitcoin":
-        pts = [(x + i * 13, y + 2 + i * 2.6) for i in range(6)]
+        pts = [(x + i * 13, y + 2 + i * 1.8) for i in range(6)]
         d.line([(X(a), X(b)) for a, b in pts], fill=RED, width=X(1.6))
-        page.text(x + 84, y + 1, "-6% TODAY", fb8, RED)
+        page.text(x + 80, y + 1, "-6% TODAY", page.f["sans_b"](7.5), RED)
     elif slug == "payrolls":
         page.text(x, y + 1, "-6,000", page.f["sans_b"](13), RED)
-        page.text(x + 48, y + 3, "VS +90K EXPECTED", fb8, INK)
+        page.text(x + 48, y + 3, "VS +90K EXP", fb8, INK)
+        sx2 = x + 48 + page.twidth("VS +90K EXP", fb8) + 3
+        page.text(sx2, y + 3, "· BLS", page.f["sans"](8), GREY)
     elif slug == "estonia":
         for i in range(7):
-            page.rect(x + i * 8, y + 2, 2.4, 9, INK)
-        d.line([X(x), X(y + 10), X(x + 54), X(y + 2)], fill=RED, width=X(2))
+            page.rect(x + i * 8, y + 2, 2.4, 5, INK)
+        d.line([X(x), X(y + 7), X(x + 54), X(y + 1)], fill=RED, width=X(2))
         page.text(x + 62, y + 1, "CLOSED", fb8, RED)
     elif slug == "hasina":
         page.text(x, y + 1, "16 DEC", page.f["sans_b"](9), BARGREY)
@@ -709,12 +712,11 @@ def draw_data(page, slug, x, y, w):
         page.text(x + 74, y + 1, "31 DEC", page.f["sans_b"](9), RED)
     elif slug == "duterte":
         for i in range(4):
-            page.rect(x + i * 13, y + 2, 9, 8, NAVY if i < 3 else RED)
-        page.text(x + 58, y + 1, "TESTIMONY DAY 4", fb8, INK)
+            page.rect(x + i * 13, y + 2, 9, 5, NAVY if i < 3 else RED)
+        page.text(x + 58, y + 1, "TESTIMONY DAY 4", page.f["sans_b"](7.5), INK)
     elif slug == "israel":
         for i in range(6):
-            _ellipse(page, x + 6 + i * 13, y + 6, 4.4, 4.4, RED)
-        page.text(x + 84, y + 1, "6 MPS DEFECTED", fb8, INK)
+            _ellipse(page, x + 6 + i * 13, y + 4.5, 3.6, 3.6, RED)
     elif slug == "argentina":
         for i in range(3):
             _ellipse(page, x + 8 + i * 12, y + 6, 3 + i * 1.6, 3 + i * 1.6,
@@ -722,14 +724,16 @@ def draw_data(page, slug, x, y, w):
         page.text(x + 48, y + 1, "BLASTS REPORTED", fb8, INK)
     elif slug == "greece":
         page.text(x, y - 1, "1,000", page.f["sans_b"](13), RED)
-        page.text(x + 40, y + 3, "PEOPLE CAPACITY", fb8, INK)
+        page.text(x + 40, y + 3, "CAPACITY", fb8, INK)
+        sx2 = x + 40 + page.twidth("CAPACITY", fb8) + 3
+        page.text(sx2, y + 3, "· Reports", page.f["sans"](8), GREY)
     elif slug == "nobel":
         for i in range(5):
-            _ellipse(page, x + 6 + i * 13, y + 6, 4.4, 4.4,
+            _ellipse(page, x + 6 + i * 13, y + 4.5, 3.6, 3.6,
                      (232, 164, 44) if i else BARGREY)
-        d.line([X(x + 1), X(y + 1), X(x + 11), X(y + 11)], fill=RED,
+        d.line([X(x + 2), X(y + 1), X(x + 10), X(y + 7)], fill=RED,
                width=X(1.8))
-        d.line([X(x + 1), X(y + 11), X(x + 11), X(y + 1)], fill=RED,
+        d.line([X(x + 2), X(y + 7), X(x + 10), X(y + 1)], fill=RED,
                width=X(1.8))
         page.text(x + 72, y + 1, "CHAIR OUT", fb8, INK)
 
@@ -840,23 +844,36 @@ def render_page():
     page.line(M, 76, CW, NAVY, 2)
 
     # ---- the day in numbers (band under the masthead) -------------------
-    page.tracked(M, 84, "FRIDAY IN NUMBERS", F["sans_b"](9.5), RED,
+    page.tracked(M, 82, "FRIDAY IN NUMBERS", F["sans_b"](9.5), RED,
                  tracking=1.6)
     cellw = CW / 6
     figf, labf, supf = F["sans_b"](19), F["sans"](7.5), F["sans_b"](9)
     for i, ((fig, lab), ref) in enumerate(zip(NUMBERS, NUMREF)):
         cx = M + i * cellw
-        page.text(cx + 2, 94, fig, figf, RED)
+        page.text(cx + 2, 91, fig, figf, RED)
         fw = page.twidth(fig, figf)
-        page.text(cx + 2 + fw + 2, 96, str(ref), supf, NAVY)
-        ly = 121
+        page.text(cx + 2 + fw + 2, 93, str(ref), supf, NAVY)
+        ly = 116
         for ln in page.wrap(lab, labf, cellw - 10)[:2]:
             page.text(cx + 2, ly, ln, labf, INK)
             ly += 9
 
+    # ---- the day in UTC (timeline strip) ----------------------------------
+    page.line(M, 130, CW, LINE, 1)
+    tlf = F["sans_b"](8.5)
+    tef = F["sans"](8.5)
+    tx = M
+    page.text(tx, 135, "FRIDAY IN UTC", tlf, RED)
+    tx += page.twidth("FRIDAY IN UTC", tlf) + 12
+    for part, ev in TIMELINE:
+        page.text(tx, 135, part, tlf, NAVY)
+        tx += page.twidth(part, tlf) + 4
+        page.text(tx, 135, ev, tef, INK)
+        tx += page.twidth(ev, tef) + 14
+
     # ---- three big cards --------------------------------------------------
-    by = 132
-    bh = 264
+    by = 150
+    bh = 278
     gap = 12
     bw = (CW - 2 * gap) / 3
     for i, (slug, chip, tag, head, summ, why, src_, status) in enumerate(BIG):
@@ -864,32 +881,32 @@ def render_page():
         page.rect(x, by, bw, bh, CARD)
         page.d.rectangle([X(x), X(by), X(x + bw), X(by + bh)],
                          outline=LINE, width=X(1))
-        paint_scene(page, slug, x + 1, by + 1, bw - 2, 112)
+        paint_scene(page, slug, x + 1, by + 1, bw - 2, 120)
         badge(page, x + 14, by + 14, i + 1)
-        page.rect(x + 1, by + 113, bw - 2, 17, RED)
-        page.text(x + 8, by + 116, chip, F["sans_b"](10), (255, 255, 255))
-        page.text(x + 8, by + 134, tag, F["sans_b"](9), RED)
+        page.rect(x + 1, by + 121, bw - 2, 17, RED)
+        page.text(x + 8, by + 124, chip, F["sans_b"](10), (255, 255, 255))
+        page.text(x + 8, by + 142, tag, F["sans_b"](9), RED)
         hf = F["serif_b"](20)
-        ly = by + 148
+        ly = by + 155
         for ln in page.wrap(head, hf, bw - 16)[:2]:
             page.text(x + 8, ly, ln, hf, INK)
             ly += 22
-        sf = F["sans"](10.5)
-        ly = by + 194
+        sf = F["sans"](10)
+        ly = by + 203
         for ln in page.wrap(summ, sf, bw - 16)[:2]:
             page.text(x + 8, ly, ln, sf, INK)
-            ly += 13
+            ly += 12
         wlab = "WHY IT MATTERS"
         wlf = F["sans_b"](8)
-        page.text(x + 8, by + 219, wlab, wlf, RED)
+        page.text(x + 8, by + 232, wlab, wlf, RED)
         wx = x + 8 + page.twidth(wlab, wlf) + 5
-        page.text(wx, by + 217.5, why, F["serif_i"](10.5), INK)
-        draw_big_data(page, slug, x + 8, by + 230, bw - 16)
-        page.text(x + 8, by + 254, "— " + src_, F["sans"](8.5), GREY)
-        status_chip(page, x + bw - 8, by + 252, status, h=12)
+        page.text(wx, by + 230.5, why, F["serif_i"](10.5), INK)
+        draw_big_data(page, slug, x + 8, by + 240, bw - 16)
+        page.text(x + 8, by + 266, "— " + src_, F["sans"](8.5), GREY)
+        status_chip(page, x + bw - 8, by + 264, status, h=12)
 
     # ---- ten small cards ----------------------------------------------------
-    sy = 402
+    sy = 434
     sh = 146
     sw = (CW - 4 * 8) / 5
     for i, (slug, tag, head, summ, banner, src_, status) in enumerate(SMALL):
@@ -899,30 +916,31 @@ def render_page():
         page.rect(x, y, sw, sh, CARD)
         page.d.rectangle([X(x), X(y), X(x + sw), X(y + sh)],
                          outline=LINE, width=X(1))
-        paint_scene(page, slug, x + 1, y + 1, sw - 2, 56)
+        paint_scene(page, slug, x + 1, y + 1, sw - 2, 66)
         badge(page, x + 12, y + 12, i + 4)
-        page.rect(x + 1, y + 45, sw - 2, 12, RED)
-        page.text(x + 6, y + 47, banner, F["sans_b"](8), (255, 255, 255))
-        page.text(x + 6, y + 60, tag, F["sans_b"](7.5), RED)
+        page.rect(x + 1, y + 55, sw - 2, 12, RED)
+        page.text(x + 6, y + 57, banner, F["sans_b"](8), (255, 255, 255))
+        page.text(x + 6, y + 71, tag, F["sans_b"](7.5), RED)
         hf = F["sans_b"](13)
-        ly = y + 68
+        ly = y + 79
         for ln in page.wrap(head, hf, sw - 12)[:2]:
             page.text(x + 6, ly, ln, hf, INK)
             ly += 14
         sf = F["sans"](9.5)
-        ly = y + 97
+        ly = y + 108
         for ln in page.wrap(summ, sf, sw - 12)[:2]:
             page.text(x + 6, ly, ln, sf, INK)
-            ly += 10.5
-        draw_data(page, slug, x + 6, y + 119, sw - 12)
-        page.text(x + 6, y + 135, src_, F["sans"](8), GREY)
-        status_chip(page, x + sw - 6, y + 133, status, h=11)
+            ly += 10
+        draw_data(page, slug, x + 6, y + 129, sw - 12)
+        if slug not in ("payrolls", "greece"):
+            page.text(x + 6, y + 137, src_, F["sans"](8), GREY)
+        status_chip(page, x + sw - 6, y + 135, status, h=11)
 
     # ---- map band + still to come -------------------------------------------
-    my = 706
+    my = 738
     page.tracked(M, my, "THE DAY ON THE MAP — WHERE IT HAPPENED · PINS 1-13",
                  F["sans_b"](11), NAVY, tracking=1.4)
-    map_x, map_y, map_w, map_h = M, my + 18, 660, 120
+    map_x, map_y, map_w, map_h = M, my + 18, 660, 104
     page.rect(map_x - 4, map_y - 4, map_w + 8, map_h + 8, CARD)
     page.d.rectangle([X(map_x - 4), X(map_y - 4),
                       X(map_x + map_w + 4), X(map_y + map_h + 4)],
@@ -933,8 +951,8 @@ def render_page():
               F["sans_b"](8.5), GREY)
     nx = M + map_w + 22
     sty = my + 18
-    page.rect(nx, sty, PAGE - M - nx, 64, CARD)
-    page.d.rectangle([X(nx), X(sty), X(PAGE - M), X(sty + 64)],
+    page.rect(nx, sty, PAGE - M - nx, 104, CARD)
+    page.d.rectangle([X(nx), X(sty), X(PAGE - M), X(sty + 104)],
                      outline=LINE, width=X(1))
     page.text(nx + 6, sty + 5, STILL_TITLE, F["sans_b"](8.5), RED)
     iy2 = sty + 19
@@ -942,33 +960,35 @@ def render_page():
         page.text(nx + 6, iy2, item, F["sans"](8.5), INK)
         iy2 += 12
 
-    # ---- also on Friday (navy panel) -------------------------------------------
-    ay = 866
+    # ---- also on Friday (light panel) -------------------------------------------
+    ay = 872
     cols, cgap = 3, 16
     colw = (CW - (cols - 1) * cgap) / cols
     per_col = (len(ALSO) + cols - 1) // cols
-    iy = ay + 21
-    panel_bottom = iy + per_col * 16.5 + 4
-    page.rect(M - 4, ay - 7, CW + 8, panel_bottom - (ay - 7), NAVY)
+    iy = ay + 20
+    panel_bottom = iy + per_col * 15 + 2
+    page.rect(M - 4, ay - 7, CW + 8, panel_bottom - (ay - 7), CARD)
+    page.d.rectangle([X(M - 4), X(ay - 7), X(M - 4 + CW + 8),
+                      X(panel_bottom)], outline=LINE, width=X(1))
     page.tracked(M, ay, "ALSO ON FRIDAY — 18 MORE STORIES", F["sans_b"](11),
-                 (255, 255, 255), tracking=1.6)
-    page.tracked(0, ay + 2, ALSO_LEGEND, F["sans"](7.5), (190, 195, 205),
+                 INK, tracking=1.6)
+    page.tracked(0, ay + 2, ALSO_LEGEND, F["sans"](7.5), GREY,
                  tracking=0.3, right_at=PAGE - M)
-    page.line(M, ay + 15, CW, (90, 100, 120), 1)
+    page.line(M, ay + 15, CW, LINE, 1)
     nf2, bf, sf2 = F["sans_b"](10), F["sans_b"](10), F["sans"](9)
     for pos, (head, src_) in enumerate(ALSO):
         c, r = divmod(pos, per_col)
         x = M + c * (colw + cgap)
-        yy = iy + r * 16.5
+        yy = iy + r * 15
         num = f"{pos + 14}"
-        page.text(x, yy, num, nf2, (240, 110, 95))
+        page.text(x, yy, num, nf2, RED)
         hx = x + page.twidth(num, nf2) + 5
-        page.text(hx, yy, head, bf, (245, 242, 235))
+        page.text(hx, yy, head, bf, INK)
         src_txt = " — " + src_
         sx = hx + page.twidth(head, bf)
         if sx + page.twidth(src_txt, sf2) <= x + colw:
-            page.text(sx, yy + 0.7, src_txt, sf2, (190, 195, 205))
-    also_bottom = iy + per_col * 16.5
+            page.text(sx, yy + 0.7, src_txt, sf2, GREY)
+    also_bottom = iy + per_col * 15
 
     # ---- footer ------------------------------------------------------------------
     page.text_center(PAGE / 2, also_bottom + 3, FOOTER1, F["sans_b"](8.5), GREY)
