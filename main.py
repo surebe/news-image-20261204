@@ -324,6 +324,16 @@ def paint_scene(page, slug, x, y, w, h):
                     page.rect(bx + 8 + c * (bw - 14) / 6,
                               by + h * 0.15 + r * h * 0.17, 7, 6,
                               (240, 196, 92))
+        hx = bx + bw * 0.72                                     # hit point
+        _poly(page, [(hx - 27, by), (hx - 19, by + 6), (hx - 12, by + 1),
+                     (hx - 5, by + 8), (hx + 3, by + 2), (hx + 11, by + 7),
+                     (hx + 19, by + 2), (hx + 26, by + 6), (hx + 29, by)],
+              (58, 66, 84))                                     # broken roofline
+        _ellipse(page, hx, by + 3, 13, 3.5, (40, 42, 50))       # scorch mark
+        for i in range(4):                                      # smoke plume
+            _ellipse(page, hx + 2 + i * 4, by - 9 - i * 9.5,
+                     5.5 + i * 2.2, (5.5 + i * 2.2) * 0.78,
+                     (133, 138, 148) if i % 2 else (112, 117, 128))
         dx, dy = x + w * 0.80, y + h * 0.20                     # drone
         page.rect(dx - 13, dy - 3.5, 26, 7, (16, 18, 24))
         for ox in (-16, 16):
@@ -479,19 +489,31 @@ def paint_scene(page, slug, x, y, w, h):
         _ellipse(page, fx, fy + h * 0.18, w * 0.03, h * 0.12, (250, 205, 92))
         _burst(page, x + w * 0.30, y + h * 0.34, h * 0.13, (226, 96, 32))
     elif slug == "greece":
-        page.rect(x, y, w, h, SKY)
-        page.rect(x, y + h * 0.30, w, h * 0.70, (172, 138, 96))   # earth
-        bx, by = x + w * 0.16, y + h * 0.44
-        bw, bh = w * 0.68, h * 0.44
-        page.rect(bx, by, bw, bh, (226, 220, 204))                # bunker
+        page.rect(x, y, w, h * 0.16, SKY)                         # sky
+        page.rect(x, y + h * 0.16, w, h * 0.20, (172, 138, 96))   # earth band
+        for i in range(6):                                        # rocks
+            _ellipse(page, x + w * (0.10 + i * 0.16), y + h * 0.26,
+                     3.2, 2.2, (140, 110, 72))
+        page.rect(x, y + h * 0.36, w, h * 0.64, (96, 84, 66))     # underground
+        bx, by = x + w * 0.13, y + h * 0.38
+        bw, bh = w * 0.74, h * 0.38
+        page.rect(bx, by, bw, bh, (226, 220, 204))                # bunker box
         page.d.rectangle([X(bx), X(by), X(bx + bw), X(by + bh)],
                          outline=INK, width=X(1.6))
-        page.rect(bx + bw * 0.42, by + bh * 0.30, bw * 0.16, bh * 0.70,
-                  (90, 84, 74))
-        for i in range(4):                                        # bunks
-            page.rect(bx + 6 + i * (bw * 0.20), by + bh * 0.58, bw * 0.15,
-                      bh * 0.16, SEA)
-        page.rect(x, y + h * 0.30, w, 2.5, (96, 74, 48))
+        for j in range(2):                                        # bunk beds
+            ux = bx + bw * (0.06 + j * 0.32)
+            uw = bw * 0.26
+            page.rect(ux, by + bh * 0.16, 1.8, bh * 0.76, (90, 84, 74))
+            page.rect(ux + uw - 1.8, by + bh * 0.16, 1.8, bh * 0.76,
+                      (90, 84, 74))
+            for lv in (0.34, 0.70):                               # mattresses
+                page.rect(ux, by + bh * lv, uw, bh * 0.16, SEA)
+                page.rect(ux + 1.5, by + bh * lv - bh * 0.10, uw * 0.30,
+                          bh * 0.10, (253, 251, 245))             # pillow
+        page.rect(bx + bw * 0.76, by + bh * 0.20, bw * 0.15, bh * 0.72,
+                  (90, 84, 74))                                   # door
+        _ellipse(page, bx + bw * 0.79, by + bh * 0.58, 1.3, 1.3,
+                 (226, 220, 204))
     elif slug == "nobel":
         page.rect(x, y, w, h, (34, 44, 74))
         _poly(page, [(cx - 12, y + 2), (cx - 3, y + h * 0.30),
@@ -516,7 +538,11 @@ def draw_big_data(page, slug, x, y, w):
         bw = w / 3 - 14
         for i, (lab, n) in enumerate(days):
             bx = x + i * (w / 3)
-            _bar(page, bx, y + 4, bw, 6, n / 8, RED if i == 2 else BARGREY)
+            col = RED if i == 2 else (96, 100, 110)
+            page.d.rectangle([X(bx), X(y + 4), X(bx + bw), X(y + 10)],
+                             fill=BARBG)
+            page.d.rectangle([X(bx), X(y + 4), X(bx + bw * n / 8),
+                              X(y + 10)], fill=col)
             page.text(bx, y + 12, f"{lab} {n} KILLED", fb,
                       RED if i == 2 else INK)
     elif slug == "gaza-floods":
