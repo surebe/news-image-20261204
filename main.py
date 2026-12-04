@@ -559,18 +559,35 @@ def paint_scene(page, slug, x, y, w, h):
         _ellipse(page, bx + bw * 0.79, by + bh * 0.58, 1.3, 1.3,
                  (226, 220, 204))
     elif slug == "nobel":
-        page.rect(x, y, w, h, (34, 44, 74))
-        _poly(page, [(cx - 12, y + 2), (cx - 3, y + h * 0.30),
-                     (cx - 20, y + h * 0.30)], (198, 52, 58))
-        _poly(page, [(cx + 12, y + 2), (cx + 20, y + h * 0.30),
-                     (cx + 3, y + h * 0.30)], (240, 240, 240))
-        _ellipse(page, cx, y + h * 0.52, h * 0.24, h * 0.24, (232, 164, 44))
-        _ellipse(page, cx, y + h * 0.52, h * 0.17, h * 0.17, (246, 190, 80))
-        chx = x + w * 0.74                                          # chair
-        page.rect(chx, y + h * 0.30, 4, h * 0.42, (200, 200, 208))
-        page.rect(chx, y + h * 0.62, 20, 4, (200, 200, 208))
-        page.rect(chx + 2, y + h * 0.66, 3, h * 0.24, (200, 200, 208))
-        page.rect(chx + 16, y + h * 0.66, 3, h * 0.24, (200, 200, 208))
+        page.rect(x, y, w, h, (26, 32, 56))                     # dark stage
+        _poly(page, [(cx - w * 0.05, y), (cx + w * 0.05, y),
+                     (cx + w * 0.19, y + h * 0.79),
+                     (cx - w * 0.19, y + h * 0.79)], (88, 98, 128))
+        _poly(page, [(cx - w * 0.03, y), (cx + w * 0.03, y),
+                     (cx + w * 0.12, y + h * 0.79),
+                     (cx - w * 0.12, y + h * 0.79)], (110, 120, 148))
+        _ellipse(page, cx, y + h * 0.76, w * 0.16, h * 0.06,
+                 (122, 132, 158))                               # light pool
+        wood, wood_d = (150, 98, 54), (112, 70, 36)             # the chair
+        wood_l = (172, 120, 68)
+        top, seat = y + h * 0.10, y + h * 0.50
+        floor = y + h * 0.79
+        page.rect(cx - 17, top, 4.5, seat - top, wood)           # back posts
+        page.rect(cx + 12.5, top, 4.5, seat - top, wood)
+        page.rect(cx - 17, top, 34, 5, wood)                     # top rail
+        page.rect(cx - 17, top + h * 0.15, 34, 4.5, wood)        # slats
+        page.rect(cx - 17, top + h * 0.28, 34, 4.5, wood)
+        page.rect(cx - 20, seat, 40, 5, wood_l)                  # seat
+        page.rect(cx - 18, seat + 5, 4.5, floor - seat - 5, wood)
+        page.rect(cx + 13.5, seat + 5, 4.5, floor - seat - 5, wood)
+        page.rect(cx - 12, seat + 5, 4, h * 0.20 - 5, wood_d)
+        page.rect(cx + 8, seat + 5, 4, h * 0.20 - 5, wood_d)
+        d.line([X(cx - 9), X(top + 1), X(cx - 1.5), X(y + h * 0.30)],
+               fill=(198, 52, 58), width=X(3))                   # ribbon
+        d.line([X(cx + 9), X(top + 1), X(cx + 1.5), X(y + h * 0.30)],
+               fill=(198, 52, 58), width=X(3))
+        _ellipse(page, cx, y + h * 0.36, 7, 7, (232, 164, 44))   # medal
+        _ellipse(page, cx, y + h * 0.36, 4.4, 4.4, (246, 190, 80))
 
 
 def draw_big_data(page, slug, x, y, w):
