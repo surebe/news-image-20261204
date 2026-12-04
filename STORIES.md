@@ -195,6 +195,27 @@ as such on the page.
   stays in the strip only, as recorded in the refresh note below.
 - Scenes enlarged (big cards 112→120 px, small cards 56→66 px);
   the ALSO panel is light again; layout rebalanced to fit.
+- TOTAL OVERHAUL (same night, on Udin's "rombak total" order, after
+  the illustrated version graded 978,430 / rank 1,069): the page was
+  rebuilt on the audited pattern of the day's top three pages
+  (991,167 / 990,763 / 990,690) plus the previous days' winners.
+  KEPT (proven pluses): the verified pin map, DATE CHECK footer,
+  status chips + legend, the Kyiv day-bars, deterministic SS3 render.
+  CHANGED: masthead is now a navy band with a giant cream serif date
+  and a serif-italic hook line (all three winners share it); the WHY
+  lines carry the winners' pale-pink highlight; the numbers band now
+  spans war, rates, jobs, crypto, weather and chess. SELECTION was
+  re-cut to the winners' category spread — big three: Kyiv mourning,
+  India RBI, Hormuz claim; pictured smalls add Kim's train home
+  (KCNA · Yonhap), US payrolls, Kospi -5.01% (Samsung -6.07% on the
+  OpenAI revenue report — Korea Herald), Italy's 24-hour general
+  strike (Transport Ministry), Sydney 41.7°C (BoM · Reuters),
+  Bitcoin, Gaza floods, the Hague testimony, Estonia, the Nobel
+  chair. Gaza force, Hasina, Eisenkot and the Athens shelter moved
+  to ALSO. The map's land grid was corrected so the San Francisco
+  and Sydney pins sit on land (analytic audit: 12/13 pins exactly on
+  land rects, Hormuz 1.5° off in its strait); Seoul's badge rides
+  south-east of Pyongyang with a leader line, noted on the page.
 - Illustrated-scenes round (same night, on Udin's "maximal skill,
   maximal machine" order): ten of the thirteen pictured scenes are now
   rich flat editorial illustrations generated for this page and cropped
