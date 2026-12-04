@@ -95,7 +95,7 @@ SMALL = [
      "TECH SELLOFF", "Korea Herald", "CONFIRMED"),
     ("italy-strike", "ITALY · LABOUR",
      "General strike halts trains, schools",
-     "Grassroots unions walk out for 24 hours; flights hit.",
+     "Grassroots unions walk out for 24 hours; transport halted.",
      "24-HOUR STRIKE", "Transport Ministry", "OFFICIAL"),
     ("sydney-heat", "AUSTRALIA · WEATHER",
      "Sydney swelters at 41.7°C",
@@ -722,7 +722,7 @@ def draw_big_data(page, slug, x, y, w):
     fb = page.f["sans_b"](10)
     f9 = page.f["sans"](9)
     if slug == "kyiv-mall":
-        days = [("TUE", 5), ("WED", 8), ("FRI", 4)]
+        days = [("TUE", 5), ("WED", 8), ("FRI", 5)]
         bw = w / 3 - 14
         for i, (lab, n) in enumerate(days):
             bx = x + i * (w / 3)

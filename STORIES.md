@@ -267,3 +267,26 @@ as such on the page.
   4 Dec). Excluded.
 - **Five killed in a fire at Russia's Sarov nuclear centre** — the
   fire was Thursday 3 December (Russian officials, 4 Dec). Excluded.
+
+## Audit — 5 December 2026 (post-submit, on Udin's "cek angka" order)
+
+Full number-by-number audit of the standing page against this file and
+live sources. Two defects found and fixed in main.py:
+- **Kyiv day-bars read TUE 5 / WED 8 / FRI 4 while card 1's summary
+  totals 18 killed over the three days.** The 4 was the Oasis mall's
+  toll alone; the Guardian's Friday figure for the capital is five
+  killed in all (four at the mall, one elsewhere), so 5+8+5=18.
+  Third bar corrected to FRI 5. The earlier notes in this file that
+  record the bars as 5/8/4 describe the pre-audit page.
+- **Italy card summary claimed "flights hit"** — not documented in
+  this file; replaced with "transport halted" (the strike's documented
+  effect, per the headline's own sourcing).
+Verified clean: band figures 13 / 6.00% / -6,000 / $50,330 / 41.7°C /
+5-3 each match their card and source; NUMREF superscripts point at
+the right cards; pins 1-13 match the card order; Kim's "7TH TRIP TO
+CHINA" verified (Reuters via WTbx, 30 Nov 2026: "his seventh visit to
+China since 2018"); the 1-3 Dec state visit concluded 3 Dec and
+KCNA's return report is the 4 Dec story, as the day's top pages also
+played it. The TIMELINE constant (with the 918-drones item) is dead
+code since the total overhaul — the strip is not drawn, so the item
+is not on the page.
