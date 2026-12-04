@@ -148,6 +148,7 @@ NUMREF = [1, 2, 3, 6, 5, 11]
 STILL_TITLE = "STILL TO COME — FRIDAY"
 STILL_ITEMS = [
     "• Chess Game 9 in Geneva — result tonight",
+    "• Chess: Sindarov leads 5-3, first to 7.5",
     "• US stocks close after jobs miss",
     "• Next: Fed decision Wed 9 Dec",
 ]
@@ -955,10 +956,10 @@ def render_page():
     page.d.rectangle([X(nx), X(sty), X(PAGE - M), X(sty + 104)],
                      outline=LINE, width=X(1))
     page.text(nx + 6, sty + 5, STILL_TITLE, F["sans_b"](8.5), RED)
-    iy2 = sty + 19
+    iy2 = sty + 21
     for item in STILL_ITEMS:
         page.text(nx + 6, iy2, item, F["sans"](8.5), INK)
-        iy2 += 12
+        iy2 += 19
 
     # ---- also on Friday (light panel) -------------------------------------------
     ay = 872
