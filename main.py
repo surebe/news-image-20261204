@@ -428,21 +428,33 @@ def paint_scene(page, slug, x, y, w, h):
         page.text(x + w * 0.26 - page.twidth("B", fb) / 2, cy - 20, "B", fb,
                   (122, 82, 16))
     elif slug == "payrolls":
-        # Expected vs actual: a tall grey bar for the +90,000 expected,
-        # a thin red sliver below the zero line for the -6,000 actual,
-        # with a red down arrow marking the miss.
+        # Jobs falling: a queue of workers from behind in front of a
+        # glass office tower, with a large red arrow plunging across
+        # the scene tagged -6,000.
         page.rect(x, y, w, h, (250, 247, 238))
-        base = y + h * 0.58
-        d.line([X(x + 6), X(base), X(x + w - 6), X(base)], fill=GREY,
-               width=X(1.4))
-        ex, ew = x + w * 0.20, w * 0.20
-        page.rect(ex, base - h * 0.34, ew, h * 0.34, BARGREY)
-        ax = x + w * 0.58
-        page.rect(ax, base, ew, 3, RED)
-        _poly(page, [(ax + ew / 2 - 5, base - 17), (ax + ew / 2 + 5, base - 17),
-                     (ax + ew / 2 + 5, base - 7), (ax + ew / 2 + 9, base - 7),
-                     (ax + ew / 2, base - 1), (ax + ew / 2 - 9, base - 7),
-                     (ax + ew / 2 - 5, base - 7)], RED)
+        tx = x + w * 0.66                                    # glass tower
+        page.rect(tx, y + 2, w * 0.31, h - 4, (168, 196, 214))
+        for r_ in range(3):
+            for c_ in range(2):
+                page.rect(tx + 5 + c_ * w * 0.14, y + 7 + r_ * h * 0.30,
+                          w * 0.10, h * 0.20, (226, 238, 246))
+        for i in range(4):                                   # workers queue
+            wx = x + w * (0.07 + i * 0.145)
+            wy = y + h * (0.60 + (i % 2) * 0.07)
+            _ellipse(page, wx + w * 0.05, wy - h * 0.26, w * 0.048, w * 0.048,
+                     (52, 54, 60))
+            page.rect(wx, wy, w * 0.10, h * 0.42, (52, 54, 60))
+        pts = [(x + w * 0.05, y + h * 0.14), (x + w * 0.30, y + h * 0.34),
+               (x + w * 0.52, y + h * 0.66)]
+        d.line([(X(a), X(b)) for a, b in pts], fill=RED, width=X(5))
+        _poly(page, [(x + w * 0.60, y + h * 0.60), (x + w * 0.585, y + h * 0.86),
+                     (x + w * 0.475, y + h * 0.665)], RED)
+        fb = page.f["sans_b"](13)
+        tag = "-6,000"
+        tw = page.twidth(tag, fb)
+        page.rect(x + w * 0.30, y + h * 0.76, tw + 10, 17, RED)
+        page.text(x + w * 0.30 + 5, y + h * 0.76 + 1.5, tag, fb,
+                  (255, 255, 255))
     elif slug == "estonia":
         page.rect(x, y, w, h * 0.34, (52, 96, 168))
         page.rect(x, y + h * 0.34, w, h * 0.33, (24, 26, 32))
