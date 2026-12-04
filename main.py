@@ -150,7 +150,7 @@ NUMREF = [1, 2, 5, 9, 8, 0]
 STILL_TITLE = "STILL TO COME — FRIDAY"
 STILL_ITEMS = [
     "• Chess Game 9 in Geneva — result tonight",
-    "• Chess: Sindarov leads 5-3, first to 7.5",
+    "• Falcon 9 launch window opens tonight",
     "• US stocks close after jobs miss",
     "• Next: Fed decision Wed 9 Dec",
 ]
@@ -183,7 +183,8 @@ ALSO_LEGEND = ("CHIPS: CONFIRMED = 2+ WIRES · OFFICIAL = AN ACT · "
 FOOTER1 = ("DATE CHECK — every story first reported Fri 4 Dec 2026 · "
            "Pictures are editorial illustrations made for this page, not news photographs.")
 FOOTER2 = ("NOT 4 DECEMBER: WMO's record El Nino call (3 Dec) · Nepal flood toll 5,366 (3 Dec) · "
-           "Game 8 of the chess match (3 Dec) — checked and left out.")
+           "Game 8 of the chess match (3 Dec) · Houthi strike on a Saudi base (3 Dec) · "
+           "Sarov nuclear centre fire (3 Dec) — checked and left out.")
 
 # ---------------------------------------------------------------- palette
 
@@ -318,7 +319,8 @@ def _burst(page, cx, cy, r, fill):
 
 SCENE_IMG = {
     "kyiv-mall", "gaza-floods", "hormuz", "bitcoin", "estonia",
-    "duterte", "kim-train", "payrolls", "nobel",
+    "duterte", "kim-train", "payrolls", "nobel", "italy-strike",
+    "sydney-heat",
 }
 _scene_cache = {}
 
