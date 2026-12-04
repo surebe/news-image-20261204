@@ -316,7 +316,22 @@ def _burst(page, cx, cy, r, fill):
     _poly(page, pts, fill)
 
 
+SCENE_IMG = {
+    "kyiv-mall", "gaza-floods", "hormuz", "gaza-force", "bitcoin",
+    "estonia", "hasina", "duterte", "israel", "greece",
+}
+_scene_cache = {}
+
+
 def paint_scene(page, slug, x, y, w, h):
+    if slug in SCENE_IMG:
+        from PIL import Image
+        if slug not in _scene_cache:
+            _scene_cache[slug] = Image.open(
+                HERE / "scenes" / f"{slug}.jpg").convert("RGB")
+        img = _scene_cache[slug].resize((X(w), X(h)), Image.LANCZOS)
+        page.img.paste(img, (X(x), X(y)))
+        return
     d = page.d
     cx, cy = x + w / 2, y + h / 2
     if slug == "kyiv-mall":
@@ -708,11 +723,11 @@ def draw_data(page, slug, x, y, w):
         d.line([X(x), X(y + 7), X(x + 54), X(y + 1)], fill=RED, width=X(2))
         page.text(x + 62, y + 1, "CLOSED", fb8, RED)
     elif slug == "hasina":
-        page.text(x, y + 1, "16 DEC", page.f["sans_b"](9), BARGREY)
-        d.line([X(x + 40), X(y + 6), X(x + 62), X(y + 6)], fill=RED,
+        page.text(x, y - 2, "16 DEC", page.f["sans_b"](9), BARGREY)
+        d.line([X(x + 40), X(y + 2), X(x + 62), X(y + 2)], fill=RED,
                width=X(1.8))
-        _poly(page, [(x + 62, y + 3), (x + 62, y + 9), (x + 69, y + 6)], RED)
-        page.text(x + 74, y + 1, "31 DEC", page.f["sans_b"](9), RED)
+        _poly(page, [(x + 62, y - 1), (x + 62, y + 5), (x + 69, y + 2)], RED)
+        page.text(x + 74, y - 2, "31 DEC", page.f["sans_b"](9), RED)
     elif slug == "duterte":
         for i in range(4):
             page.rect(x + i * 13, y + 2, 9, 5, NAVY if i < 3 else RED)

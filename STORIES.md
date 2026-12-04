@@ -195,6 +195,15 @@ as such on the page.
   stays in the strip only, as recorded in the refresh note below.
 - Scenes enlarged (big cards 112→120 px, small cards 56→66 px);
   the ALSO panel is light again; layout rebalanced to fit.
+- Illustrated-scenes round (same night, on Udin's "maximal skill,
+  maximal machine" order): ten of the thirteen pictured scenes are now
+  rich flat editorial illustrations generated for this page and cropped
+  into the cards (scenes/ folder, composited by main.py): Kyiv mall,
+  Gaza tents, Hormuz tanker, Gaza-force soldiers, Bitcoin crash,
+  Estonia fence, Dhaka parliament, Hague witness, Knesset arc, Athens
+  bunker. The India chart, the payrolls queue and the Nobel chair stay
+  as drawn diagrams. The first Bitcoin draft carried a dollar coin and
+  was rejected for the wrong symbol; the final carries the ₿ coin.
 - Maximal round (same night, on Udin's renewed order): a red keyword
   ticker under the date (all five hooks from this file), band figures
   19→21 px, big headlines 20→21 px, render supersampling 2→3, the
