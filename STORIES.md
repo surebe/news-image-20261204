@@ -22,6 +22,13 @@ as such on the page.
    killed eight. Mayor Klitschko declared Friday a day of mourning in
    Kyiv. Zelenskyy said the drone "struck an ordinary shopping centre".
    Source: The Guardian, 4 Dec 2026 (read in full).
+   Update, evening 4 Dec: the wounded total rose — Klitschko put it
+   at 31 across the city (AP/BBC), Ukrinform at 36 hurt with 22 still
+   in hospital, two in critical condition; the Guardian's 19 taken to
+   hospital stands. Two more shopping malls in the city were also
+   struck (CNN). Wednesday's toll across Ukraine was later put at 24
+   (Interior Minister via Euronews); the Kyiv bars on the page stay
+   5/8/4, the Guardian's Kyiv figures.
 
 2. **UN chief: lift aid curbs as floods swamp Gaza's camps** — GAZA ·
    HUMANITARIAN · CONFIRMED
@@ -33,6 +40,13 @@ as such on the page.
    were damaged and 67 displacement sites hit, and that about 1.4 million
    of Gaza's 2.1 million people live in tents or makeshift shelters.
    Sources: UN statement via Anadolu and ANI/Malay Mail, 4 Dec 2026.
+   Update, evening 4 Dec: a five-year-old boy drowned in floodwater
+   north of Khan Younis on Wednesday; Gaza's Winter Emergency
+   Committee said 4,902 families were affected and declared the
+   displacement sites "disaster zones" on Friday. Civil defence put
+   more than 2,000 damaged buildings at risk of collapse and said
+   floodwater reached parts of Nasser hospital. The 20,000 / 2,800 /
+   67 figures are unchanged.
 
 3. **India surprises with a 50-point rate hike to 6%** — INDIA · ECONOMY ·
    OFFICIAL
@@ -51,7 +65,15 @@ as such on the page.
    Iranian leaders vowed to break the US naval blockade on Iranian oil
    exports through the Strait of Hormuz, as an LNG carrier with two
    Indian crew aboard was reported hit by a projectile in the strait.
-   Sources: daily briefing reports, 4 Dec 2026.
+   Update, 4 Dec: the carrier is the Liberia-flagged Glasgow
+   (UKMTO warning 229-26; the strike itself was 2 Dec, reported
+   3 Dec); all crew are safe. On Friday the IRGC claimed three oil
+   tankers struck mines and caught fire in the strait — a CLAIM, not
+   independently verified — and Trump said Thursday the US was
+   "kicking the hell out of Iran" with its blockade. Lloyd's List put
+   Middle East Gulf ship attacks past 150.
+   Sources: daily briefing reports, 4 Dec 2026; UKMTO via Reuters;
+   Lloyd's List, 3 Dec 2026.
 
 5. **First Gaza force troops in 60 days** — GAZA · PEACE FORCE · OFFICIAL
    US Army Maj. Gen. Jasper Jeffers, speaking at the International
@@ -62,11 +84,18 @@ as such on the page.
    Source: The Media Line via SRN News, published 4 Dec 2026.
 
 6. **Bitcoin sinks to a two-year low** — GLOBAL · MARKETS · CONFIRMED
-   Bitcoin fell 3.5% to $51,835 in Asian trade, extending an overnight
-   plunge of 9% to its lowest in two years, as shares whipsawed on
-   revived doubts about the tech-led rebound and caution before the US
-   payrolls report. Brent crude eased to about $92.47.
-   Source: Reuters, Sydney, 4 Dec 2026.
+   Bitcoin slid about 6% on Friday to $50,330, touching $50,018
+   intraday, its lowest since August 2024 — losses of 15% in 48
+   hours. The trigger was a US government and tech-industry warning
+   to move faster to post-quantum encryption, which sent investors
+   out of tokens seen as exposed to AI advances that could crack
+   current encryption; quantum-safe tokens and cybersecurity stocks
+   rose instead. US stocks also fell on the day (S&P 500 -1.04%,
+   Nasdaq -2.19%), hit by the jobs miss and Nvidia delaying its
+   quarterly filing. On-chain realised losses hit a record $2.8
+   billion on a seven-day average.
+   Sources: Reuters via Kitco, 4 Dec 2026; CNBC/CoinMetrics,
+   4 Dec 2026; Reuters (US close), 4 Dec 2026.
 
 7. **Estonia closes its Russian border** — ESTONIA · SECURITY · REPORTED
    Estonia closed its border with Russia over alleged sabotage and arson
@@ -89,9 +118,18 @@ as such on the page.
     defected from Bennett's party into talks with Eisenkot.
     Sources: IBC Global Times and daily briefing reports, 4 Dec 2026.
 
-11. **Blasts rip petrochemical plant** — ARGENTINA · INDUSTRY · REPORTED
-    A large-scale fire and detonations tore through a petrochemical
-    site in Argentina. Source: wire reports, 4 Dec 2026.
+11. **US jobs fall; payrolls -6,000** — US · ECONOMY · OFFICIAL
+    The US economy unexpectedly shed 6,000 jobs in November, the
+    Bureau of Labor Statistics said on Friday, against a median
+    forecast of +90,000. October's gain was revised down to +144,000
+    from +165,000 and September's to +3,000 — a two-month revision of
+    -78,000. The unemployment rate still fell to 4.0% (from 4.1%),
+    its lowest since January 2025, largely because 178,000 people
+    left the labour force. Average hourly earnings rose 0.2% on the
+    month, 3.0% on the year. Markets still price a ~95% chance of a
+    25-point Fed hike on Wednesday 9 December.
+    Sources: BLS via Reuters/Kitco, 4 Dec 2026; CME FedWatch via
+    press reports, 4 Dec 2026.
 
 12. **Athens plans shelter for 1,000** — GREECE · DEFENCE · REPORTED
     Greece is planning a 1,000-person underground shelter in Athens and
@@ -105,7 +143,7 @@ as such on the page.
 
 ## Also on Friday (14–31)
 
-14. Chess Game 9 today in Geneva; Sindarov leads 5–3 — FIDE · Chess.com
+14. Chess Game 9 under way in Geneva; Sindarov leads 5–3 — FIDE · Chess.com
 15. Germany rushes IRIS-T missiles to Ukraine — The Kyiv Independent
 16. Zelensky: US yet to OK Patriot interceptors — Ukrinform
 17. US cuts UAE branches of Pakistan bank over Iran — IBC Global Times
@@ -122,21 +160,38 @@ as such on the page.
 28. Taliban deny erasing women's names — reports
 29. Russia jails agent 15 years for rail sabotage — reports
 30. OpenAI behind Q4 revenue targets — WSJ via Reuters
-31. Commerce chief to face Senate under oath, 17 Dec — reports
+31. Blasts rip petrochemical plant in Argentina — wire reports
 
 ## The day in numbers (panel)
 
 - **4** — killed at Kyiv's Oasis mall · reports
 - **20,000** — tents flooded in Gaza · UN
 - **6.00%** — India's new repo rate · RBI
-- **$51,835** — bitcoin, a two-year low · Reuters
+- **$50,330** — bitcoin, lowest since Aug 2024 · Reuters
 - **500** — first Gaza force troops, in 60 days · US Army
-- **918** — drones Russia says it downed overnight · Russian MoD (a claim)
+- **-6,000** — US payrolls in November · BLS
 
-## Still to come — Friday
+## Still to come — Friday evening
 
-- Chess Game 9, Geneva (15:00) — Sindarov leads Gukesh 5–3, first to 7.5
-- US November payrolls — median estimate +90,000 jobs, jobless rate 4.1%
+- Chess Game 9, Geneva — under way since 15:00 CET; Sindarov leads
+  Gukesh 5–3, first to 7.5. Result tonight.
+- US stocks close after the jobs miss (S&P 500 -1.04%, Nasdaq -2.19%
+  at the close, Reuters).
+- Resolved Friday: US November payrolls — OUT, -6,000 (see card 11).
+  Next marker: Fed decision, Wednesday 9 December (~95% priced for
+  a 25-point hike).
+
+## Refresh — 01:00 WIB, 5 December 2026
+
+- Card 11 is now the US payrolls miss (BLS, -6,000 vs +90,000
+  expected); the Argentina plant blasts move to the also-list (#31).
+  The 918-drone claim leaves the numbers panel for the -6,000
+  payrolls figure; it stays in the timeline strip.
+- Bitcoin refreshed from the Asian-trade $51,835 to the day's slide
+  to ~$50,000 (Reuters $50,330, intraday low $50,018).
+- Kyiv, Gaza floods and Hormuz carry evening updates (wounded
+  totals, the drowned boy, the IRGC mine claim); the Kyiv bars stay
+  5/8/4 and all earlier scene fixes are untouched.
 
 ## Checked and left out — not 4 December
 
@@ -151,3 +206,11 @@ as such on the page.
   3 December. Excluded.
 - **South Korea's Kim Keon Hee court ruling** — the appeals ruling was
   3 December's story. Excluded.
+- **Edmundo González returns to Venezuela** — he landed at Maiquetia
+  on Thursday 3 December (AP, published 4 Dec); the event is 3 Dec.
+  Excluded.
+- **Houthi strike on a Saudi base kills four Syrian officers** —
+  the strike was Thursday 3 December (Just Security Early Edition,
+  4 Dec). Excluded.
+- **Five killed in a fire at Russia's Sarov nuclear centre** — the
+  fire was Thursday 3 December (Russian officials, 4 Dec). Excluded.

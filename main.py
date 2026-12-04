@@ -52,7 +52,7 @@ TIMELINE = [
     ("MIDDAY", "India hikes rates 50 pts"),
     ("AFTERNOON", "UN urges Gaza aid access"),
     ("EVENING", "Chess Game 9 in Geneva"),
-    ("LATE", "US payrolls report due"),
+    ("LATE", "US payrolls fall 6,000"),
 ]
 
 # (slug, chip, tag, headline, summary, why, source, status) — the big cards.
@@ -89,7 +89,7 @@ SMALL = [
      "500 IN 60 DAYS", "The Media Line", "OFFICIAL"),
     ("bitcoin", "GLOBAL · MARKETS",
      "Bitcoin sinks to a two-year low",
-     "Down 3.5% to $51,835 as stocks whipsaw.",
+     "Down 6% toward $50,000 on quantum fears.",
      "TWO-YEAR LOW", "Reuters", "CONFIRMED"),
     ("estonia", "ESTONIA · SECURITY",
      "Estonia closes its Russian border",
@@ -107,10 +107,10 @@ SMALL = [
      "Eisenkot nears ousting Netanyahu",
      "Deals with Bennett move him closer to power.",
      "COALITION DEALS", "IBC Times", "REPORTED"),
-    ("argentina", "ARGENTINA · INDUSTRY",
-     "Blasts rip petrochemical plant",
-     "Crews battle a huge blaze at the site.",
-     "PLANT IN FLAMES", "Reports", "REPORTED"),
+    ("payrolls", "US · ECONOMY",
+     "US jobs fall; payrolls -6,000",
+     "November shed 6,000 jobs, not the +90,000 expected; jobless 4.0%.",
+     "JOBS MISS", "BLS · Reuters", "OFFICIAL"),
     ("greece", "GREECE · DEFENCE",
      "Athens plans shelter for 1,000",
      "Underground bunker as naval security rises.",
@@ -127,7 +127,7 @@ SMALL = [
 PINS = [
     (1, 30.5, 50.4), (2, 34.3, 31.4), (3, 72.9, 19.1), (4, 56.3, 26.6),
     (5, 34.7, 31.6), (6, -74.0, 40.7), (7, 24.7, 59.4), (8, 90.4, 23.8),
-    (9, 4.3, 52.1), (10, 35.2, 31.8), (11, -58.4, -34.6),
+    (9, 4.3, 52.1), (10, 35.2, 31.8), (11, -77.0, 38.9),
     (12, 23.7, 38.0), (13, 10.7, 59.9),
 ]
 
@@ -136,21 +136,21 @@ NUMBERS = [
     ("4", "killed at Kyiv's Oasis mall · reports"),
     ("20,000", "tents flooded in Gaza · UN"),
     ("6.00%", "India's new repo rate · RBI"),
-    ("$51,835", "bitcoin, a two-year low · Reuters"),
+    ("$50,330", "bitcoin, lowest since Aug 2024 · Reuters"),
     ("500", "first Gaza force troops, in 60 days"),
-    ("918", "drones Russia says it downed · claim"),
+    ("-6,000", "US payrolls in November · BLS"),
 ]
 
 # The day's scheduled follow-ups, both from STORIES.md.
 STILL_TITLE = "STILL TO COME — FRIDAY"
 STILL_ITEMS = [
-    "• Chess Game 9 in Geneva — Sindarov leads 5-3",
-    "• US November payrolls — est. +90,000 jobs",
+    "• Chess Game 9 in Geneva — result tonight",
+    "• US stocks close after jobs miss",
 ]
 
 # (headline, source) — stories 14..31 in the also-on-Friday list.
 ALSO = [
-    ("Chess Game 9 today; Sindarov leads 5-3", "FIDE"),
+    ("Chess Game 9 under way; Sindarov leads 5-3", "FIDE"),
     ("Germany rushes IRIS-T missiles", "Kyiv Independent"),
     ("Zelensky: US yet to OK Patriots", "Ukrinform"),
     ("US cuts Pakistan bank's UAE branches", "IBC Times"),
@@ -167,7 +167,7 @@ ALSO = [
     ("Taliban deny erasing women's names", "Reports"),
     ("Russia jails agent 15 years", "Reports"),
     ("OpenAI behind Q4 revenue targets", "WSJ"),
-    ("Commerce chief to face Senate oath", "Reports"),
+    ("Blasts rip Argentina petrochemical plant", "Reports"),
 ]
 
 ALSO_LEGEND = ("CHIPS: CONFIRMED = 2+ WIRES · OFFICIAL = AN ACT · "
@@ -286,7 +286,7 @@ def _bar(page, x, y, w, h, frac, color):
 # kept to a handful of large shapes so the story still reads when the
 # page is shrunk to about 300 px across: a mall and a drone, tents in
 # floodwater, a rate chart, a tanker in a strait, a flag, a coin, a
-# fence, a calendar, scales, a parliament arc, a burning plant, a
+# fence, a calendar, scales, a parliament arc, a jobs chart, a
 # bunker, a medal.
 
 def _poly(page, pts, fill):
@@ -427,6 +427,22 @@ def paint_scene(page, slug, x, y, w, h):
         fb = page.f["sans_b"](30)
         page.text(x + w * 0.26 - page.twidth("B", fb) / 2, cy - 20, "B", fb,
                   (122, 82, 16))
+    elif slug == "payrolls":
+        # Expected vs actual: a tall grey bar for the +90,000 expected,
+        # a thin red sliver below the zero line for the -6,000 actual,
+        # with a red down arrow marking the miss.
+        page.rect(x, y, w, h, (250, 247, 238))
+        base = y + h * 0.58
+        d.line([X(x + 6), X(base), X(x + w - 6), X(base)], fill=GREY,
+               width=X(1.4))
+        ex, ew = x + w * 0.20, w * 0.20
+        page.rect(ex, base - h * 0.34, ew, h * 0.34, BARGREY)
+        ax = x + w * 0.58
+        page.rect(ax, base, ew, 3, RED)
+        _poly(page, [(ax + ew / 2 - 5, base - 17), (ax + ew / 2 + 5, base - 17),
+                     (ax + ew / 2 + 5, base - 7), (ax + ew / 2 + 9, base - 7),
+                     (ax + ew / 2, base - 1), (ax + ew / 2 - 9, base - 7),
+                     (ax + ew / 2 - 5, base - 7)], RED)
     elif slug == "estonia":
         page.rect(x, y, w, h * 0.34, (52, 96, 168))
         page.rect(x, y + h * 0.34, w, h * 0.33, (24, 26, 32))
@@ -639,7 +655,10 @@ def draw_data(page, slug, x, y, w):
     elif slug == "bitcoin":
         pts = [(x + i * 13, y + 2 + i * 2.6) for i in range(6)]
         d.line([(X(a), X(b)) for a, b in pts], fill=RED, width=X(1.6))
-        page.text(x + 84, y + 1, "-3.5% TODAY", fb8, RED)
+        page.text(x + 84, y + 1, "-6% TODAY", fb8, RED)
+    elif slug == "payrolls":
+        page.text(x, y + 1, "-6,000", page.f["sans_b"](13), RED)
+        page.text(x + 48, y + 3, "VS +90K EXPECTED", fb8, INK)
     elif slug == "estonia":
         for i in range(7):
             page.rect(x + i * 8, y + 2, 2.4, 9, INK)
@@ -733,7 +752,11 @@ def draw_map(page, x, y, w, h):
     # Badges for the crowded Levant corner are displaced with leader
     # lines so they never overlap: 2 stays on Gaza, 5 rides south over
     # Libya, 10 east over Iraq; 13 shifts off The Hague's badge.
-    badge_at = {5: (15.5, 18.7), 10: (47.1, 39.3), 13: (14.5, 61.5)}
+    # 11 (Washington) is displaced south-west over Texas so it never
+    # overlaps 6 (New York); 6 rides east over the Atlantic so 11's
+    # leader line ends clear of it.
+    badge_at = {5: (15.5, 18.7), 6: (-64.0, 45.0), 10: (47.1, 39.3),
+                11: (-95.0, 30.0), 13: (14.5, 61.5)}
     for num, lon, lat in PINS:
         cx, cy = px(lon), py(lat)
         bx, by_ = badge_at.get(num, (lon, lat))

@@ -12,7 +12,7 @@ Entry for the make.fun bounty
 4 December 2026**:
 
 - a timeline strip of the day, from Russia's overnight drone claims to
-  the US payrolls report still to come;
+  the US payrolls miss;
 - three big pictured stories: Russia bombing Kyiv for a third day with
   the Oasis mall hit; the UN chief urging Israel to lift aid curbs as
   floods swamp Gaza's tent camps; and the Reserve Bank of India's
@@ -20,9 +20,8 @@ Entry for the make.fun bounty
   bank's own release;
 - ten smaller pictured stories — Hormuz, the Gaza force, bitcoin's
   two-year low, Estonia's closed border, Hasina's delayed return, the
-  Duterte trial, Israel's coalition, the Argentina plant blasts,
-  Athens' planned shelter, Norway's Nobel row — every pictured card
-  carrying a sourcing status chip (CONFIRMED / OFFICIAL / REPORTED /
+  Duterte trial, Israel's coalition, the US jobs miss, Athens' planned
+  shelter, Norway's Nobel row — every pictured card carrying a sourcing status chip (CONFIRMED / OFFICIAL / REPORTED /
   CLAIM, the system documented in `STORIES.md`) and a data or diagram
   element built from that day's verified numbers;
 - a dotted world map with pins numbered to match the thirteen pictured
