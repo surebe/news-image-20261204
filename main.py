@@ -42,9 +42,9 @@ MAX_BYTES = 1_048_576
 
 PAPER_NAME = "THE WORLD TODAY"
 DAY_LINE = "Friday 4 December 2026"
-TICKER = ("Kyiv mourns 13 · Kim home by train · Hormuz claim unverified · "
+TICKER = ("Kyiv mourns 13 · Papua toll 62 · Hormuz claim unverified · "
           "Payrolls -6,000 · Sydney 41.7°C")
-MASTHEAD_R1 = "31 STORIES · 13 IN PICTURES"
+MASTHEAD_R1 = "43 STORIES · 15 IN PICTURES"
 MASTHEAD_R2 = "EVERY STORY SOURCED · ALL DATED"
 
 # (day-part, event) — the timeline strip under the masthead.
@@ -91,7 +91,7 @@ SMALL = [
      "JOBS MISS", "BLS · Reuters", "OFFICIAL"),
     ("kospi", "S. KOREA · MARKETS",
      "Kospi plunges 5.01% in tech rout",
-     "Samsung fell 6.07% after a report OpenAI missed its revenue goal.",
+     "Samsung -6.07% as OpenAI's revenue miss hits chips; Nasdaq -2.37%.",
      "TECH SELLOFF", "Korea Herald", "CONFIRMED"),
     ("italy-strike", "ITALY · LABOUR",
      "General strike halts trains, schools",
@@ -109,10 +109,10 @@ SMALL = [
      "UN chief: lift aid curbs as floods swamp camps",
      "Storms wrecked 2,800 shelters across 67 camps.",
      "20,000 TENTS FLOODED", "UN · Anadolu", "CONFIRMED"),
-    ("duterte", "THE HAGUE · COURTS",
-     "Ressa testifies at Duterte trial",
-     "Nobel laureate gives evidence at the ICC.",
-     "DAY 4 AT THE HAGUE", "Reports", "REPORTED"),
+    ("duterte", "MANILA · IMPEACHMENT",
+     "Sara Duterte takes the stand",
+     "VP testifies on day 49 of her trial; defence rests after 11 hours.",
+     "DAY 49 IN MANILA", "Reuters · ABS-CBN", "CONFIRMED"),
     ("estonia", "ESTONIA · SECURITY",
      "Estonia closes its Russian border",
      "Tallinn cites sabotage and arson plots.",
@@ -121,30 +121,43 @@ SMALL = [
      "Labour drops Nobel chair pick",
      "Committee chair loses party's backing.",
      "CHAIR DROPPED", "Reuters", "REPORTED"),
+    ("papua", "INDONESIA · PAPUA",
+     "Papua toll rises to 62",
+     "Police said Friday 62 dead in unrest; 69 hurt, 11,111 displaced.",
+     "62 DEAD", "AP · Polri", "OFFICIAL"),
+    ("tunisia", "TUNISIA · MIGRATION",
+     "Migrant boat sinks off Tunisia: 23 dead",
+     "Four children among the dead; 14 rescued off Mahdia.",
+     "23 DEAD", "Reuters · AFP", "CONFIRMED"),
 ]
 
 # (number, lon, lat) — pins on the world map, numbered as the cards.
-# Pins 2, 5 and 10 sit in the same Levant corner; their badges are
-# displaced with leader lines in draw_map().
+# The rombak map is narrower (348 px) than the standing page's, so three
+# badges ride clear: 6 (Seoul), 12 (Tallinn) and 15 (Tunisia). Without
+# the displacements the standing page's own defect repeats: badges 1/12
+# sat 12.5 px apart on 16 px badges — visibly overlapping. Card 11 moved
+# from The Hague (Ressa) to Manila (Sara Duterte) in the rombak — its pin
+# needs no displacement: Manila sits clear of Papua, Seoul and Sydney.
 PINS = [
     (1, 30.5, 50.4), (2, 77.2, 28.6), (3, 56.3, 26.6), (4, 125.8, 39.0),
     (5, -77.0, 38.9), (6, 127.0, 37.6), (7, 12.5, 41.9),
     (8, 151.2, -33.9), (9, -122.4, 37.8), (10, 34.3, 31.4),
-    (11, 4.3, 52.1), (12, 24.7, 59.4), (13, 10.7, 59.9),
+    (11, 121.0, 14.6), (12, 24.7, 59.4), (13, 10.7, 59.9),
+    (14, 138.9, -4.1), (15, 11.0, 35.5),
 ]
 
 # (big figure, label) — the day in numbers panel.
 NUMBERS = [
+    ("62", "Papua toll, police say · AP"),
     ("13", "killed in Kyiv, Tue-Wed · Guardian"),
     ("6.00%", "India's new repo rate · RBI"),
     ("-6,000", "US payrolls in November · BLS"),
-    ("$50,330", "bitcoin, lowest since Aug 2024 · Reuters"),
+    ("-2.37%", "Nasdaq close Friday · AP"),
     ("41.7°C", "Sydney Airport heat · BoM"),
-    ("5-3", "Sindarov's chess lead · FIDE"),
 ]
 
 # Card number each NUMBERS figure belongs to (superscript in the band).
-NUMREF = [1, 2, 5, 9, 8, 0]
+NUMREF = [14, 1, 2, 5, 6, 8]
 
 # The day's scheduled follow-ups, both from STORIES.md.
 STILL_TITLE = "STILL TO COME — FRIDAY"
@@ -155,7 +168,7 @@ STILL_ITEMS = [
     "• Next: Fed decision Wed 9 Dec",
 ]
 
-# (headline, source) — stories 14..31 in the also-on-Friday list.
+# (headline, source) — stories 16..43 in the also-on-Friday list.
 ALSO = [
     ("First Gaza force troops in 60 days", "The Media Line"),
     ("Hasina delays her Dhaka return", "IBC Times"),
@@ -175,6 +188,20 @@ ALSO = [
     ("Russia jails agent 15 years", "Reports"),
     ("OpenAI behind Q4 revenue targets", "WSJ"),
     ("Blasts rip Argentina petrochemical plant", "Reports"),
+    # Rombak briefs 32-41 — leader-consensus stories the standing page
+    # missed entirely (F-16 = new #1 rapid-raven's lead; Bolton, Yoon and
+    # Sara pictured by all three leaders), plus the pool's verified
+    # economy/tech briefs. All web-verified as first reported 4 Dec.
+    ("US F-16 goes down near Hormuz; pilot rescued", "WSJ · CENTCOM"),
+    ("Bolton gets six months over classified papers", "AP · Politico"),
+    ("Yoon's sentence cut from 30 to 23 years", "AP · Yonhap"),
+    ("Sara Duterte testifies at impeachment trial", "Reuters"),
+    ("Allies vow tougher Russia shadow-fleet curbs", "AP"),
+    ("OECD lifts world growth outlook to 3.2%", "OECD"),
+    ("Sensex jumps 429 after RBI rate hike", "BusinessLine"),
+    ("Trump breaks ground on TSMC's fifth Arizona fab", "TSMC"),
+    ("Nvidia -7.8% as quarterly filing delayed", "WSJ"),
+    ("Canada adds 23,900 jobs; jobless rate 6.4%", "Reuters · StatCan"),
 ]
 
 ALSO_LEGEND = ("CHIPS: CONFIRMED = 2+ WIRES · OFFICIAL = AN ACT · "
@@ -715,6 +742,41 @@ def paint_scene(page, slug, x, y, w, h):
                fill=(198, 52, 58), width=X(3))
         _ellipse(page, cx, y + h * 0.36, 7, 7, (232, 164, 44))   # medal
         _ellipse(page, cx, y + h * 0.36, 4.4, 4.4, (246, 190, 80))
+    elif slug == "papua":
+        # Wamena valley: green ridges, red-roof houses, a low sun.
+        page.rect(x, y, w, h, (196, 214, 196))
+        _ellipse(page, x + w * 0.82, y + h * 0.26, h * 0.22, h * 0.22,
+                 (232, 164, 44))
+        _poly(page, [(x, y + h * 0.72), (x + w * 0.30, y + h * 0.30),
+                     (x + w * 0.58, y + h * 0.72)], (96, 140, 90))
+        _poly(page, [(x + w * 0.42, y + h * 0.72), (x + w * 0.72, y + h * 0.22),
+                     (x + w, y + h * 0.72)], (74, 120, 76))
+        for hx in (0.16, 0.48, 0.80):                           # houses
+            bx = x + w * hx
+            by = y + h * 0.74
+            page.rect(bx - 9, by - 9, 18, 9, (226, 222, 210))
+            _poly(page, [(bx - 11, by - 9), (bx, by - 17),
+                         (bx + 11, by - 9)], (179, 35, 42))
+        page.rect(x, y + h * 0.86, w, h * 0.14, (120, 100, 72))
+    elif slug == "tunisia":
+        # Night sea off Mahdia: a small boat, orange life-rings adrift.
+        page.rect(x, y, w, h, (24, 32, 56))
+        _ellipse(page, x + w * 0.80, y + h * 0.22, h * 0.16, h * 0.16,
+                 (226, 222, 210))
+        page.rect(x, y + h * 0.58, w, h * 0.42, (38, 68, 104))
+        for wy in (0.66, 0.80, 0.92):                           # wave lines
+            d.line([X(x + 8), X(y + h * wy), X(x + w - 8), X(y + h * wy)],
+                   fill=(120, 150, 190), width=X(1.2))
+        bx, by = x + w * 0.42, y + h * 0.52                     # the boat
+        page.rect(bx - w * 0.16, by, w * 0.32, h * 0.12, (226, 222, 210))
+        _poly(page, [(bx - w * 0.16, by), (bx - w * 0.10, by - h * 0.20),
+                     (bx - w * 0.10, by)], (226, 222, 210))
+        page.rect(bx - w * 0.02, by - h * 0.34, w * 0.04, h * 0.34, INK)
+        for rx, ry in ((0.16, 0.72), (0.72, 0.78), (0.88, 0.66)):
+            _ellipse(page, x + w * rx, y + h * ry, 4.5, 4.5,
+                     (226, 96, 32))
+            _ellipse(page, x + w * rx, y + h * ry, 2.2, 2.2,
+                     (38, 68, 104))
 
 
 def draw_big_data(page, slug, x, y, w):
@@ -757,74 +819,107 @@ def draw_big_data(page, slug, x, y, w):
 
 
 def draw_data(page, slug, x, y, w):
-    """One mini data or diagram element per small card, in its strip."""
+    """One mini data or diagram element per small card, in its strip.
+
+    Returns the rightmost x the strip reaches, so the caller can fit
+    the source label on the same bottom row (fit-or-omit, as the
+    ALSO list does)."""
     d = page.d
     fb8 = page.f["sans_b"](8)
+    end = x
     if slug == "kim-train":
-        page.text(x, y + 1, "7TH TRIP TO CHINA", page.f["sans_b"](9), NAVY)
+        t = "7TH TRIP TO CHINA"
+        page.text(x, y + 1, t, page.f["sans_b"](9), NAVY)
+        end = x + page.twidth(t, page.f["sans_b"](9))
     elif slug == "kospi":
         pts = [(0, 1), (20, 2), (40, 4), (58, 6), (72, 7)]
         for (ax, ay), (bx, by) in zip(pts, pts[1:]):
             d.line([X(x + ax), X(y + ay), X(x + bx), X(y + by)],
                    fill=RED, width=X(1.8))
-        page.text(x + 80, y + 1, "-5.01%", page.f["sans_b"](9.5), RED)
+        t = "-5.01%"
+        page.text(x + 80, y + 1, t, page.f["sans_b"](9.5), RED)
+        end = x + 80 + page.twidth(t, page.f["sans_b"](9.5))
     elif slug == "italy-strike":
         page.rect(x, y + 0.5, 7, 7, RED)
         page.rect(x + 1.2, y + 3.2, 4.6, 1.8, (255, 255, 255))
-        page.text(x + 12, y + 1, "24H · NATIONWIDE",
-                  page.f["sans_b"](8.5), INK)
+        t = "24H · NATIONWIDE"
+        page.text(x + 12, y + 1, t, page.f["sans_b"](8.5), INK)
+        end = x + 12 + page.twidth(t, page.f["sans_b"](8.5))
     elif slug == "sydney-heat":
         page.text(x, y, "41.7°C", page.f["sans_b"](9), RED)
-        page.text(x + 36, y + 2, "AT AIRPORT", fb8, INK)
+        t = "AT AIRPORT"
+        page.text(x + 36, y + 2, t, fb8, INK)
+        end = x + 36 + page.twidth(t, fb8)
     elif slug == "gaza-floods":
-        page.text(x, y + 1, "2,800 SHELTERS", page.f["sans_b"](9), RED)
+        t = "2,800 SHELTERS"
+        page.text(x, y + 1, t, page.f["sans_b"](9), RED)
+        end = x + page.twidth(t, page.f["sans_b"](9))
     elif slug == "hormuz":
         for i in range(3):
             sx = x + i * 16
             page.rect(sx, y + 3, 11, 4, NAVY if i < 2 else RED)
             page.rect(sx + 3, y + 1, 4, 2, NAVY if i < 2 else RED)
-        page.text(x + 52, y + 1, "1 CARRIER HIT", fb8, RED)
+        t = "1 CARRIER HIT"
+        page.text(x + 52, y + 1, t, fb8, RED)
+        end = x + 52 + page.twidth(t, fb8)
     elif slug == "gaza-force":
         _bar(page, x, y + 2, 60, 5, 1.0, NAVY)
         _bar(page, x, y + 2, 60, 5, 0.12, RED)
-        page.text(x + 66, y + 1, "500 BY DAY 60", page.f["sans_b"](7.5), INK)
+        t = "500 BY DAY 60"
+        page.text(x + 66, y + 1, t, page.f["sans_b"](7.5), INK)
+        end = x + 66 + page.twidth(t, page.f["sans_b"](7.5))
     elif slug == "bitcoin":
         pts = [(x + i * 13, y + 2 + i * 1.8) for i in range(6)]
         d.line([(X(a), X(b)) for a, b in pts], fill=RED, width=X(1.6))
-        page.text(x + 80, y + 1, "-6% TODAY", page.f["sans_b"](7.5), RED)
+        t = "-6% TODAY"
+        page.text(x + 80, y + 1, t, page.f["sans_b"](7.5), RED)
+        end = x + 80 + page.twidth(t, page.f["sans_b"](7.5))
     elif slug == "payrolls":
-        page.text(x, y + 1, "-6,000", page.f["sans_b"](13), RED)
-        page.text(x + 48, y + 3, "VS +90K EXP", fb8, INK)
-        sx2 = x + 48 + page.twidth("VS +90K EXP", fb8) + 3
+        page.text(x, y + 1, "-6,000", page.f["sans_b"](9), RED)
+        page.text(x + 34, y + 3, "VS +90K EXP", fb8, INK)
+        sx2 = x + 34 + page.twidth("VS +90K EXP", fb8) + 3
         page.text(sx2, y + 3, "· BLS", page.f["sans"](8), GREY)
+        end = sx2 + page.twidth("· BLS", page.f["sans"](8))
     elif slug == "estonia":
-        for i in range(7):
-            page.rect(x + i * 8, y + 2, 2.4, 5, INK)
-        d.line([X(x), X(y + 7), X(x + 54), X(y + 1)], fill=RED, width=X(2))
-        page.text(x + 62, y + 1, "CLOSED", fb8, RED)
+        # Border fence: rail + 5 posts, navy. The old 7 ink bars + red
+        # diagonal slash read as a black smudge at 300 px.
+        page.rect(x, y + 4, 46, 2, NAVY)
+        for i in range(5):
+            page.rect(x + 2 + i * 10, y + 1, 2, 7, NAVY)
+        t = "CLOSED"
+        page.text(x + 54, y + 1, t, fb8, RED)
+        end = x + 54 + page.twidth(t, fb8)
     elif slug == "hasina":
         page.text(x, y - 2, "16 DEC", page.f["sans_b"](9), BARGREY)
         d.line([X(x + 40), X(y + 2), X(x + 62), X(y + 2)], fill=RED,
                width=X(1.8))
         _poly(page, [(x + 62, y - 1), (x + 62, y + 5), (x + 69, y + 2)], RED)
-        page.text(x + 74, y - 2, "31 DEC", page.f["sans_b"](9), RED)
+        t = "31 DEC"
+        page.text(x + 74, y - 2, t, page.f["sans_b"](9), RED)
+        end = x + 74 + page.twidth(t, page.f["sans_b"](9))
     elif slug == "duterte":
         for i in range(4):
             page.rect(x + i * 13, y + 2, 9, 5, NAVY if i < 3 else RED)
-        page.text(x + 58, y + 1, "TESTIMONY DAY 4", page.f["sans_b"](7.5), INK)
+        t = "TESTIMONY DAY 49"
+        page.text(x + 58, y + 1, t, page.f["sans_b"](7.5), INK)
+        end = x + 58 + page.twidth(t, page.f["sans_b"](7.5))
     elif slug == "israel":
         for i in range(6):
             _ellipse(page, x + 6 + i * 13, y + 4.5, 3.6, 3.6, RED)
+        end = x + 6 + 5 * 13 + 3.6
     elif slug == "argentina":
         for i in range(3):
             _ellipse(page, x + 8 + i * 12, y + 6, 3 + i * 1.6, 3 + i * 1.6,
                      (226, 96, 32) if i == 2 else BARGREY)
-        page.text(x + 48, y + 1, "BLASTS REPORTED", fb8, INK)
+        t = "BLASTS REPORTED"
+        page.text(x + 48, y + 1, t, fb8, INK)
+        end = x + 48 + page.twidth(t, fb8)
     elif slug == "greece":
-        page.text(x, y - 1, "1,000", page.f["sans_b"](13), RED)
-        page.text(x + 40, y + 3, "CAPACITY", fb8, INK)
-        sx2 = x + 40 + page.twidth("CAPACITY", fb8) + 3
+        page.text(x, y - 1, "1,000", page.f["sans_b"](9), RED)
+        page.text(x + 30, y + 3, "CAPACITY", fb8, INK)
+        sx2 = x + 30 + page.twidth("CAPACITY", fb8) + 3
         page.text(sx2, y + 3, "· Reports", page.f["sans"](8), GREY)
+        end = sx2 + page.twidth("· Reports", page.f["sans"](8))
     elif slug == "nobel":
         for i in range(5):
             _ellipse(page, x + 6 + i * 13, y + 4.5, 3.6, 3.6,
@@ -833,7 +928,20 @@ def draw_data(page, slug, x, y, w):
                width=X(1.8))
         d.line([X(x + 2), X(y + 7), X(x + 10), X(y + 1)], fill=RED,
                width=X(1.8))
-        page.text(x + 72, y + 1, "CHAIR OUT", fb8, INK)
+        t = "CHAIR OUT"
+        page.text(x + 72, y + 1, t, fb8, INK)
+        end = x + 72 + page.twidth(t, fb8)
+    elif slug == "papua":
+        page.text(x, y + 1, "62", page.f["sans_b"](9), RED)
+        t = "DEAD · 39 IN WAMENA"
+        page.text(x + 17, y + 3, t, fb8, INK)
+        end = x + 17 + page.twidth(t, fb8)
+    elif slug == "tunisia":
+        page.text(x, y + 1, "23", page.f["sans_b"](9), RED)
+        t = "DEAD · 14 RESCUED"
+        page.text(x + 17, y + 3, t, fb8, INK)
+        end = x + 17 + page.twidth(t, fb8)
+    return end
 
 
 # ---------------------------------------------------------------- the map
@@ -890,22 +998,25 @@ def draw_map(page, x, y, w, h):
             x1 = px(-167.5 + 5 * c1 + 2.6)
             d.rectangle([X(x0), X(y0), X(x1), X(y1)],
                         fill=(203, 190, 156))
-    # Only one crowded pair: 4 (Pyongyang) and 6 (Seoul) sit 140 km
-    # apart, so Seoul's badge rides just south-east with a short
-    # leader line; every other badge sits on its true point.
-    badge_at = {6: (135.0, 30.0)}
+    # Three crowded badges ride clear with short leader lines: 6
+    # (Seoul, next to Pyongyang 4), 12 (Tallinn, next to Kyiv 1) and 15
+    # (Tunisia, next to Italy 7). Every other badge sits on its true
+    # point. Badge radius 6: at this map width the nearest true pair
+    # (Italy 7 / Oslo 13) sits 13.1 px apart, so radius 8 would
+    # overlap — the standing page's own defect (1/12 at 12.5 px).
+    badge_at = {6: (138.0, 27.0), 12: (44.0, 62.0), 15: (2.0, 28.0)}
     for num, lon, lat in PINS:
         cx, cy = px(lon), py(lat)
         bx, by_ = badge_at.get(num, (lon, lat))
         bx, by_ = px(bx), py(by_)
         if (bx, by_) != (cx, cy):
             d.line([X(bx), X(by_), X(cx), X(cy)], fill=RED, width=X(1))
-        rr = 8.0
+        rr = 6.0
         d.ellipse([X(bx - rr), X(by_ - rr), X(bx + rr), X(by_ + rr)],
                   fill=RED, outline=(253, 251, 245), width=X(1))
-        nf = page.f["sans_b"](9)
+        nf = page.f["sans_b"](7.5)
         s = str(num)
-        page.text(bx - page.twidth(s, nf) / 2, by_ - 6.2, s, nf,
+        page.text(bx - page.twidth(s, nf) / 2, by_ - 5.2, s, nf,
                   (255, 255, 255))
 
 
@@ -940,24 +1051,24 @@ def render_page():
                  tracking=0.6, right_at=PAGE - M)
 
     # ---- the day in numbers (band under the masthead) -------------------
-    page.tracked(M, 106, "FRIDAY IN NUMBERS", F["sans_b"](9.5), RED,
+    # Compressed to one label line each (labels shortened to fit):
+    # figures 19 px at y 112, labels 7.5 px at y 131, band ends 140.
+    page.tracked(M, 104, "FRIDAY IN NUMBERS", F["sans_b"](9.5), RED,
                  tracking=1.6)
     cellw = CW / 6
-    figf, labf, supf = F["sans_b"](21), F["sans"](7.5), F["sans_b"](10)
+    figf, labf, supf = F["sans_b"](19), F["sans"](7.5), F["sans_b"](10)
     for i, ((fig, lab), ref) in enumerate(zip(NUMBERS, NUMREF)):
         cx = M + i * cellw
-        page.text(cx + 2, 115, fig, figf, RED)
+        page.text(cx + 2, 112, fig, figf, RED)
         if ref:
             fw = page.twidth(fig, figf)
-            page.text(cx + 2 + fw + 2, 117, str(ref), supf, NAVY)
-        ly = 142
-        for ln in page.wrap(lab, labf, cellw - 10)[:2]:
-            page.text(cx + 2, ly, ln, labf, INK)
-            ly += 9
+            page.text(cx + 2 + fw + 2, 114, str(ref), supf, NAVY)
+        for ln in page.wrap(lab, labf, cellw - 10)[:1]:
+            page.text(cx + 2, 131, ln, labf, INK)
 
     # ---- three big cards --------------------------------------------------
-    by = 170
-    bh = 278
+    by = 146
+    bh = 270
     gap = 12
     bw = (CW - 2 * gap) / 3
     for i, (slug, chip, tag, head, summ, why, src_, status) in enumerate(BIG):
@@ -965,119 +1076,135 @@ def render_page():
         page.rect(x, by, bw, bh, CARD)
         page.d.rectangle([X(x), X(by), X(x + bw), X(by + bh)],
                          outline=LINE, width=X(1))
-        paint_scene(page, slug, x + 1, by + 1, bw - 2, 120)
+        paint_scene(page, slug, x + 1, by + 1, bw - 2, 118)
         badge(page, x + 14, by + 14, i + 1)
-        page.rect(x + 1, by + 121, bw - 2, 17, RED)
-        page.text(x + 8, by + 124, chip, F["sans_b"](10), (255, 255, 255))
-        page.text(x + 8, by + 142, tag, F["sans_b"](9), RED)
+        page.rect(x + 1, by + 119, bw - 2, 17, RED)
+        page.text(x + 8, by + 122, chip, F["sans_b"](10), (255, 255, 255))
+        page.text(x + 8, by + 140, tag, F["sans_b"](9), RED)
         hf = F["serif_b"](21)
-        ly = by + 153
+        ly = by + 151
         for ln in page.wrap(head, hf, bw - 16)[:2]:
             page.text(x + 8, ly, ln, hf, INK)
             ly += 23
         sf = F["sans"](10)
-        ly = by + 203
+        ly = by + 199
         for ln in page.wrap(summ, sf, bw - 16)[:2]:
             page.text(x + 8, ly, ln, sf, INK)
             ly += 12
-        page.rect(x + 4, by + 227, bw - 8, 14, (248, 226, 224))
+        page.rect(x + 4, by + 223, bw - 8, 14, (248, 226, 224))
         wlab = "WHY IT MATTERS"
         wlf = F["sans_b"](8)
-        page.text(x + 8, by + 232, wlab, wlf, RED)
+        page.text(x + 8, by + 228, wlab, wlf, RED)
         wx = x + 8 + page.twidth(wlab, wlf) + 5
-        page.text(wx, by + 230.5, why, F["serif_i"](10.5), INK)
-        draw_big_data(page, slug, x + 8, by + 240, bw - 16)
-        page.text(x + 8, by + 266, "— " + src_, F["sans"](8.5), GREY)
-        status_chip(page, x + bw - 8, by + 264, status, h=12)
+        page.text(wx, by + 226.5, why, F["serif_i"](10.5), INK)
+        draw_big_data(page, slug, x + 8, by + 236, bw - 16)
+        page.text(x + 8, by + 258, "— " + src_, F["sans"](8.5), GREY)
+        status_chip(page, x + bw - 8, by + 256, status, h=12)
 
-    # ---- ten small cards ----------------------------------------------------
-    sy = 454
-    sh = 146
-    sw = (CW - 4 * 8) / 5
+    # ---- twelve small cards: 4 columns x 3 rows ---------------------------
+    # Rombak: 10 -> 12 pictured smalls (Papua 14, Tunisia 15). Scene
+    # 52 tall (panoramic 241x52, re-cropped from the same generations);
+    # the data strip and the source share one bottom row with the
+    # status chip, leaders-style, to buy the third row.
+    sy = 422
+    sh = 130
+    sw = (CW - 3 * 8) / 4
     for i, (slug, tag, head, summ, banner, src_, status) in enumerate(SMALL):
-        c, r = i % 5, i // 5
+        c, r = i % 4, i // 4
         x = M + c * (sw + 8)
         y = sy + r * (sh + 6)
         page.rect(x, y, sw, sh, CARD)
         page.d.rectangle([X(x), X(y), X(x + sw), X(y + sh)],
                          outline=LINE, width=X(1))
-        paint_scene(page, slug, x + 1, y + 1, sw - 2, 66)
+        paint_scene(page, slug, x + 1, y + 1, sw - 2, 52)
         badge(page, x + 12, y + 12, i + 4)
-        page.rect(x + 1, y + 55, sw - 2, 12, RED)
-        page.text(x + 6, y + 57, banner, F["sans_b"](8), (255, 255, 255))
-        page.text(x + 6, y + 71, tag, F["sans_b"](7.5), RED)
+        page.rect(x + 1, y + 53, sw - 2, 12, RED)
+        page.text(x + 6, y + 55, banner, F["sans_b"](8), (255, 255, 255))
+        page.text(x + 6, y + 69, tag, F["sans_b"](7.5), RED)
         hf = F["sans_b"](13)
-        ly = y + 79
+        ly = y + 77
         for ln in page.wrap(head, hf, sw - 12)[:2]:
             page.text(x + 6, ly, ln, hf, INK)
-            ly += 14
-        sf = F["sans"](9.5)
-        ly = y + 108
+            ly += 13
+        sf = F["sans"](9)
+        ly = y + 102
         for ln in page.wrap(summ, sf, sw - 12)[:2]:
             page.text(x + 6, ly, ln, sf, INK)
-            ly += 10
-        draw_data(page, slug, x + 6, y + 129, sw - 12)
+            ly += 9
+        # bottom row: data strip left, source right-aligned before chip
+        chipw = page.twidth(status, F["sans_b"](7.5)) + 11
+        chip_left = x + sw - 6 - chipw
+        dend = draw_data(page, slug, x + 6, y + 119, sw - 12)
         if slug not in ("payrolls", "greece"):
-            page.text(x + 6, y + 137, src_, F["sans"](8), GREY)
-        status_chip(page, x + sw - 6, y + 135, status, h=11)
+            srcf = F["sans"](7.5)
+            srcw = page.twidth(src_, srcf)
+            if dend + 4 <= chip_left - 4 - srcw:
+                page.text(chip_left - 4 - srcw, y + 120, src_, srcf, GREY)
+        status_chip(page, x + sw - 6, y + 118, status, h=10)
 
-    # ---- map band + still to come -------------------------------------------
-    my = 762
-    page.tracked(M, my, "THE DAY ON THE MAP — WHERE IT HAPPENED · PINS 1-13",
+    # ---- bottom row: map + still-to-come (left) | ALSO list (right) ------
+    # Rombak: the stacked map row + full-width ALSO panel could not hold
+    # 27 briefs under 3 rows of small cards, so the two share one row,
+    # leaders-style (erlansyahm99). Row y0=828, panels 824-998, footer
+    # at 1002/1013.
+    y0 = 828
+    row_bottom = 998
+    # left panel: map + note + still-to-come
+    page.rect(M - 4, y0 - 4, 368, row_bottom - (y0 - 4), CARD)
+    page.d.rectangle([X(M - 4), X(y0 - 4), X(M - 4 + 368),
+                      X(row_bottom)], outline=LINE, width=X(1))
+    page.tracked(M, y0, f"THE DAY ON THE MAP · PINS 1-{len(PINS)}",
                  F["sans_b"](11), NAVY, tracking=1.4)
-    map_x, map_y, map_w, map_h = M, my + 18, 660, 94
+    map_x, map_y, map_w, map_h = M, y0 + 16, 348, 94
     page.rect(map_x - 4, map_y - 4, map_w + 8, map_h + 8, CARD)
     page.d.rectangle([X(map_x - 4), X(map_y - 4),
                       X(map_x + map_w + 4), X(map_y + map_h + 4)],
                      outline=LINE, width=X(1))
     draw_map(page, map_x, map_y, map_w, map_h)
-    page.text(M, map_y + map_h + 6,
-              "PIN 6 — SEOUL: BADGE RIDES SOUTH-EAST, PYONGYANG IS PIN 4",
-              F["sans_b"](8.5), GREY)
-    nx = M + map_w + 22
-    sty = my + 18
-    page.rect(nx, sty, PAGE - M - nx, 100, CARD)
-    page.d.rectangle([X(nx), X(sty), X(PAGE - M), X(sty + 100)],
-                     outline=LINE, width=X(1))
-    page.text(nx + 6, sty + 5, STILL_TITLE, F["sans_b"](8.5), RED)
-    iy2 = sty + 21
+    page.text(M, map_y + map_h + 2,
+              "BADGES 6 · 12 · 15 RIDE CLEAR — LEADER LINES MARK TRUE POINTS",
+              F["sans_b"](8), GREY)
+    page.text(M, y0 + 122, STILL_TITLE, F["sans_b"](8.5), RED)
+    iy2 = y0 + 132
     for item in STILL_ITEMS:
-        page.text(nx + 6, iy2, item, F["sans"](8.5), INK)
-        iy2 += 19
-
-    # ---- also on Friday (light panel) -------------------------------------------
-    ay = 894
-    cols, cgap = 3, 16
-    colw = (CW - (cols - 1) * cgap) / cols
-    per_col = (len(ALSO) + cols - 1) // cols
-    iy = ay + 19
-    panel_bottom = iy + per_col * 14 + 2
-    page.rect(M - 4, ay - 7, CW + 8, panel_bottom - (ay - 7), CARD)
-    page.d.rectangle([X(M - 4), X(ay - 7), X(M - 4 + CW + 8),
-                      X(panel_bottom)], outline=LINE, width=X(1))
-    page.tracked(M, ay, "ALSO ON FRIDAY — 18 MORE STORIES", F["sans_b"](11),
-                 INK, tracking=1.6)
-    page.tracked(0, ay + 2, ALSO_LEGEND, F["sans"](7.5), GREY,
+        page.text(M, iy2, item, F["sans"](8), INK)
+        iy2 += 10
+    # right panel: ALSO list, 2 columns
+    ax0 = M + 368 + 8
+    page.rect(ax0 - 4, y0 - 4, PAGE - M + 4 - (ax0 - 4),
+              row_bottom - (y0 - 4), CARD)
+    page.d.rectangle([X(ax0 - 4), X(y0 - 4), X(PAGE - M + 4),
+                      X(row_bottom)], outline=LINE, width=X(1))
+    page.tracked(ax0, y0, f"ALSO ON FRIDAY — {len(ALSO)} MORE STORIES",
+                 F["sans_b"](11), INK, tracking=1.6)
+    page.tracked(0, y0 + 2, ALSO_LEGEND, F["sans"](7.5), GREY,
                  tracking=0.3, right_at=PAGE - M)
-    page.line(M, ay + 15, CW, LINE, 1)
-    nf2, bf, sf2 = F["sans_b"](10), F["sans_b"](10), F["sans"](9)
+    page.line(ax0, y0 + 15, PAGE - M - ax0, LINE, 1)
+    acols, acgap = 2, 16
+    acolw = (PAGE - M - ax0 - (acols - 1) * acgap) / acols
+    aper_col = (len(ALSO) + acols - 1) // acols
+    aiy = y0 + 19
+    nf2, bf, sf2 = F["sans_b"](9), F["sans_b"](9), F["sans"](8)
     for pos, (head, src_) in enumerate(ALSO):
-        c, r = divmod(pos, per_col)
-        x = M + c * (colw + cgap)
-        yy = iy + r * 14
+        c, r = divmod(pos, aper_col)
+        x = ax0 + c * (acolw + acgap)
+        yy = aiy + r * 10.8
         num = f"{pos + 14}"
         page.text(x, yy, num, nf2, RED)
         hx = x + page.twidth(num, nf2) + 5
-        page.text(hx, yy, head, bf, INK)
+        h = head
+        avail = x + acolw - hx
+        while page.twidth(h, bf) > avail and len(h) > 4:
+            h = h[:-2] + "…"
+        page.text(hx, yy, h, bf, INK)
         src_txt = " — " + src_
-        sx = hx + page.twidth(head, bf)
-        if sx + page.twidth(src_txt, sf2) <= x + colw:
+        sx = hx + page.twidth(h, bf)
+        if sx + page.twidth(src_txt, sf2) <= x + acolw:
             page.text(sx, yy + 0.7, src_txt, sf2, GREY)
-    also_bottom = iy + per_col * 14
 
     # ---- footer ------------------------------------------------------------------
-    page.text_center(PAGE / 2, also_bottom + 3, FOOTER1, F["sans_b"](8.5), GREY)
-    page.text_center(PAGE / 2, also_bottom + 15, FOOTER2, F["sans_b"](8.5), GREY)
+    page.text_center(PAGE / 2, 1002, FOOTER1, F["sans_b"](8.5), GREY)
+    page.text_center(PAGE / 2, 1013, FOOTER2, F["sans_b"](8.5), GREY)
 
     img = page.img.resize((PAGE, PAGE), Image.LANCZOS)
     for q in (88, 82, 76, 70, 64, 58):
